@@ -10,7 +10,7 @@
   <a href="https://www.npmjs.com/package/locket.js"><img src="https://img.shields.io/node/v/locket.js.svg?style=flat-square" alt="Node Version"></a>
   <a href="https://github.com/hmk8386/locket.js/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-PolyForm--Noncommercial--1.0.0-blue.svg?style=flat-square" alt="License: PolyForm Noncommercial 1.0.0"></a>
   <a href="https://www.npmjs.com/package/locket.js"><img src="https://img.shields.io/npm/dm/locket.js.svg?style=flat-square" alt="Downloads"></a>
-  <a href="README_VI.md"><img src="https://img.shields.io/badge/Language-Vietnamese-red.svg?style=flat-square" alt="Vietnamese Docs"></a>
+  <a href="https://github.com/hmk8386/locket.js/blob/main/README_VI.md"><img src="https://img.shields.io/badge/Language-Vietnamese-red.svg?style=flat-square" alt="Vietnamese Docs"></a>
 </p>
 
 ---
@@ -19,10 +19,10 @@
 
 | Document | Description |
 |:---|:---|
-| [README.md](README.md) | Overview, installation & quick start (you are here) |
-| [README_VI.md](README_VI.md) | This page in Vietnamese |
-| [docs/INTEGRATION.md](docs/INTEGRATION.md) · [VI](docs/INTEGRATION_VI.md) | Step-by-step integration guide |
-| [docs/FEATURES.md](docs/FEATURES.md) · [VI](docs/FEATURES_VI.md) | Full API catalog - every class, method and parameter |
+| [README.md](https://github.com/hmk8386/locket.js/blob/main/README.md) | Overview, installation & quick start (you are here) |
+| [README_VI.md](https://github.com/hmk8386/locket.js/blob/main/README_VI.md) | This page in Vietnamese |
+| [docs/INTEGRATION.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md) · [VI](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION_VI.md) | Step-by-step integration guide |
+| [docs/FEATURES.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES.md) · [VI](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES_VI.md) | Full API catalog - every class, method and parameter |
 
 ## Table of contents
 
@@ -41,6 +41,7 @@
 - [Project structure](#project-structure)
 - [Testing](#testing)
 - [Contributing](#contributing)
+- [Links](#links)
 - [License](#license)
 - [Disclaimer](#disclaimer)
 
@@ -341,9 +342,16 @@ Contributions, bug reports and feature requests are welcome.
 
 Special thanks to [@huuhieu17](https://github.com/huuhieu17) for paginated `getMoments()` support.
 
+## Links
+
+- **npm package:** [npmjs.com/package/locket.js](https://www.npmjs.com/package/locket.js)
+- **Source code:** [github.com/hmk8386/locket.js](https://github.com/hmk8386/locket.js)
+- **Issues & feature requests:** [github.com/hmk8386/locket.js/issues](https://github.com/hmk8386/locket.js/issues)
+- **Security policy:** [SECURITY.md](https://github.com/hmk8386/locket.js/blob/main/SECURITY.md)
+
 ## License
 
-Copyright © 2026 **Hmk8386**. Distributed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+Copyright © 2026 **Hmk8386**. Distributed under the [PolyForm Noncommercial License 1.0.0](https://github.com/hmk8386/locket.js/blob/main/LICENSE).
 
 ## Disclaimer
 

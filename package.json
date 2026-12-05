@@ -1,12 +1,28 @@
 {
   "name": "locket.js",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Unofficial Node.js SDK client for Locket Camera",
   "main": "index.js",
   "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lib/",
+    "caption_presets.json",
+    "docs/",
+    "SECURITY.md"
+  ],
   "scripts": {
     "test": "node --test tests/*.js",
-    "lint": "node --check index.js && node --check lib/**/*.js"
+    "lint": "node --check index.js && node --check lib/client.js && node --check lib/device.js && node --check lib/exceptions.js && node --check lib/http.js && node --check lib/session.js && node --check lib/modules/chat.js && node --check lib/modules/friends.js && node --check lib/modules/moments.js && node --check lib/modules/user.js"
   },
   "keywords": [
     "locket",
@@ -20,8 +36,19 @@
   "contributors": [
     "huuhieu17 (https://github.com/huuhieu17)"
   ],
-  "homepage": "https://github.com/hmk8386/locket.js",
+  "homepage": "https://github.com/hmk8386/locket.js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hmk8386/locket.js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hmk8386/locket.js/issues"
+  },
   "license": "PolyForm-Noncommercial-1.0.0",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "dependencies": {
     "sharp": "^0.33.5",
     "ws": "^8.18.0"
