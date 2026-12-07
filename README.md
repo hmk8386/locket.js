@@ -1,8 +1,13 @@
-# locket.js — Unofficial Locket Camera API SDK for Node.js
+
+<p align="center">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcCitxG1JRtFkutGR892GfQr_oa23x2LyvDdva2lPapQ&s" width="80" height="82" alt="locket.js">
+</p>
+<p align="center"><strong>locket.js</strong></p>
+
 
 <p align="center">
   <b>Unofficial Node.js SDK for the Locket Camera backend</b><br>
-  A Locket API client for Node.js: interact with Locket accounts programmatically — moments, chat, friends, profiles — in pure JavaScript.
+  A Locket API client for Node.js: interact with Locket accounts programmatically - moments, chat, friends, profiles - in pure JavaScript.
 </p>
 
 <p align="center">
@@ -53,7 +58,7 @@
 
 ## Overview
 
-**`locket.js`** (also written **locketjs** or **locket.js SDK**) is a reverse-engineered **Locket Camera API** client for Node.js. It gives developers, bot creators and automation engineers direct programmatic access to Locket accounts — post photo and video moments, read the feed, manage friends and chat in real time — without an iOS device.
+**`locket.js`** (also written **locketjs** or **locket.js SDK**) is a reverse-engineered **Locket Camera API** client for Node.js. It gives developers, bot creators and automation engineers direct programmatic access to Locket accounts - post photo and video moments, read the feed, manage friends and chat in real time - without an iOS device.
 
 If you came here searching for *"locket api"*, *"locket camera api"* or *"locket.js"*, this repository is the npm package and source code behind that name.
 
@@ -358,8 +363,8 @@ Special thanks to [@huuhieu17](https://github.com/huuhieu17) for paginated `getM
 
 ### Related Locket projects
 
-- [locketlam](https://github.com/leanhminh2104/locketlam) — the original Python implementation.
-- [locket-api](https://github.com/jumpogpo/locket-api) — an unofficial TypeScript SDK for the same private mobile API.
+- [locketlam](https://github.com/leanhminh2104/locketlam) - the original Python implementation.
+- [locket-api](https://github.com/jumpogpo/locket-api) - an unofficial TypeScript SDK for the same private mobile API.
 
 ## FAQ
 
@@ -385,7 +390,7 @@ It emulates an iPhone client to talk to the same backend the app uses, but **no 
 
 ## Star the project
 
-If `locket.js` helped you, please **star the [GitHub repository](https://github.com/hmk8386/locket.js)** — it makes the project easier for other developers to find when they search for a Locket API SDK.
+If `locket.js` helped you, please **star the [GitHub repository](https://github.com/hmk8386/locket.js)** - it makes the project easier for other developers to find when they search for a Locket API SDK.
 
 ## License
 
