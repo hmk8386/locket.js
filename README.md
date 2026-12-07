@@ -364,7 +364,6 @@ Special thanks to [@huuhieu17](https://github.com/huuhieu17) for paginated `getM
 ### Related Locket projects
 
 - [locketlam](https://github.com/leanhminh2104/locketlam) - the original Python implementation.
-- [locket-api](https://github.com/jumpogpo/locket-api) - an unofficial TypeScript SDK for the same private mobile API.
 
 ## FAQ
 
