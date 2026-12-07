@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hmk8386.github.io/locket.js/sitemap.xml

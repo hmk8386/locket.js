@@ -1,7 +1,7 @@
 {
   "name": "locket.js",
   "version": "0.0.4",
-  "description": "Unofficial Node.js SDK client for Locket Camera",
+  "description": "Unofficial Locket Camera API SDK for Node.js — post moments, chat & manage friends programmatically",
   "main": "index.js",
   "types": "index.d.ts",
   "exports": {
@@ -26,9 +26,18 @@
   },
   "keywords": [
     "locket",
-    "locket-camera",
-    "locket-api",
+    "locket.js",
     "locketjs",
+    "locket api",
+    "locket-api",
+    "locket camera",
+    "locket camera api",
+    "locket camera sdk",
+    "locket camera nodejs",
+    "locket-sdk",
+    "locket-camera",
+    "nodejs sdk",
+    "unofficial locket api",
     "ios-client",
     "reverse-engineered"
   ],

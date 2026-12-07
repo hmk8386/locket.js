@@ -1,448 +1,190 @@
-﻿# locket.js — Hướng Dẫn Tích Hợp (Bản Tiếng Việt)
+﻿# locket.js — Hướng dẫn tích hợp (Tiếng Việt)
 
-> **File này dùng để làm gì?**
-> Đây là tài liệu hướng dẫn tích hợp từng bước dành cho lập trình viên — bao gồm code mẫu thực tế cho từng tính năng. Đọc file này khi bạn muốn biết **cách viết code để sử dụng từng API cụ thể** trong dự án của mình.
+> **File này dùng để làm gì?** Hướng dẫn từng bước để gọi **Locket Camera API** bằng `locket.js` trong ứng dụng hoặc bot Node.js. Tra cứu đầy đủ method xem [FEATURES_VI.md](FEATURES_VI.md); tổng quan xem [README_VI.md](../README_VI.md).
 
-| Bản tài liệu | Ngôn ngữ | Vai trò |
+| Tài liệu | Ngôn ngữ | Vai trò |
 |:---|:---|:---|
-| **[INTEGRATION.md](INTEGRATION.md)** | **English** | **Bản chính (Primary)** |
-| **[INTEGRATION_VI.md](INTEGRATION_VI.md)** | **Tiếng Việt** | **Bản phụ (Secondary)** |
-
----
-
-### Bản đồ điều hướng tài liệu
-
-| Bạn muốn... | Đi đến |
-|:---|:---|
-| **Giới thiệu tổng quan & khởi đầu nhanh** | [README_VI.md](../README_VI.md) (VI) · [README.md](../README.md) (EN) |
-| **Tra cứu chi tiết từng method, tham số & kiểu dữ liệu** | [FEATURES_VI.md](FEATURES_VI.md) (VI) · [FEATURES.md](FEATURES.md) (EN) |
-| **Mã nguồn mẫu chạy được ngay (8 scripts hoàn chỉnh)** | [examples/vi/](../examples/vi/) (VI) · [examples/en/](../examples/en/) (EN) |
+| [INTEGRATION.md](INTEGRATION.md) | English | Bản chính |
+| [INTEGRATION_VI.md](INTEGRATION_VI.md) | Tiếng Việt | Bản phụ |
 
 ---
 
 ## Mục lục
 
-- [1. Cài đặt](#1-cài-đặt)
-- [2. Đăng nhập & quản lý phiên (session)](#2-đăng-nhập--quản-lý-phiên-session)
-- [3. Giả lập thiết bị iOS chuẩn apple](#3-giả-lập-thiết-bị-ios-chuẩn-apple)
-- [4. Đăng ảnh & nhãn tùy biến (moments)](#4-đăng-ảnh--nhãn-tùy-biến-moments)
-- [5. Đăng video dài & tự động nén HEVC](#5-đăng-video-dài--tự-động-nén-hevc)
-- [6. Feed, tương tác & cảm xúc](#6-feed-tương-tác--cảm-xúc)
-- [7. Bạn bè, lời mời & chặn người dùng](#7-bạn-bè-lời-mời--chặn-người-dùng)
-- [8. Tin nhắn & WebSocket trực tiếp (real-time chat)](#8-tin-nhắn--websocket-trực-tiếp-real-time-chat)
-- [9. Xử lý lỗi toàn diện](#9-xử-lý-lỗi-toàn-diện)
-- [10. Bộ ví dụ hoàn chỉnh](#10-bộ-ví-dụ-hoàn-chỉnh)
-- [11. Bản quyền & giấy phép](#11-bản-quyền--giấy-phép)
+1. [Cài đặt](#1-cài-đặt)
+2. [Đăng nhập & phiên làm việc](#2-đăng-nhập--phiên-làm-việc)
+3. [Giả lập thiết bị iOS](#3-giả-lập-thiết-bị-ios)
+4. [Đăng ảnh & caption](#4-đăng-ảnh--caption)
+5. [Đăng video](#5-đăng-video)
+6. [Feed & tương tác](#6-feed--tương-tác)
+7. [Bạn bè & chặn](#7-bạn-bè--chặn)
+8. [Chat & WebSocket real-time](#8-chat--websocket-real-time)
+9. [Xử lý lỗi](#9-xử-lý-lỗi)
+10. [Bước tiếp theo](#10-bước-tiếp-theo)
 
 ---
 
 ## 1. Cài đặt
 
-### Cài đặt qua npm (khuyên dùng)
-
 ```bash
 npm install locket.js
 ```
 
-> **Yêu cầu hệ thống:** Node.js >= 18. Thư viện đã tích hợp sẵn binary nén video FFmpeg cho Windows, macOS và Linux — bạn không cần cài đặt FFmpeg thủ công ngoài hệ thống!
+Yêu cầu **Node.js >= 18**. `sharp` dùng để xử lý ảnh; `ws` chỉ cần cho chat real-time.
 
-### Cài đặt từ mã nguồn GitHub
+Cài từ mã nguồn:
 
 ```bash
 git clone https://github.com/hmk8386/locket.js.git
 cd locket.js
-npm install .
+npm install
 ```
 
----
+## 2. Đăng nhập & phiên làm việc
 
-## 2. Đăng nhập & quản lý phiên (session)
+```js
+const { LocketClient } = require("locket.js");
 
-### Đăng nhập lần đầu bằng email & mật khẩu
+(async () => {
+  const client = new LocketClient({ sessionPath: "session.json" });
 
-```python
-from locket.js import LocketClient
+  if (!client.isAuthenticated()) {
+    await client.login("user@example.com", "password123");
+  }
 
-# Khởi tạo client kèm đường dẫn lưu session
-client = LocketClient(session_path="session.json")
-
-# Đăng nhập vào tài khoản Locket
-client.login("user@example.com", "password123")
-
-print("Đăng nhập thành công! User ID:", client.session.uid)
+  console.log("UID:", client.session.uid);
+})().catch(console.error);
 ```
 
-> Sau khi đăng nhập thành công, phiên làm việc sẽ tự động được ghi nhớ vào file `session.json`. Các token được mã hóa an toàn và tự động làm mới khi hết hạn (refresh token).
+Session (kèm profile thiết bị) được lưu thành JSON và tự đọc lại ở lần chạy sau — bạn chỉ đăng nhập một lần. Token tự làm mới ngầm; gọi `await client.session.refresh()` nếu muốn ép làm mới ngay.
 
-### Khởi tạo từ session đã lưu (không cần đăng nhập lại)
+## 3. Giả lập thiết bị iOS
 
-```python
-from locket.js import LocketClient
+Mặc định client giả lập ngẫu nhiên iPhone đời mới (iPhone 13 Pro → iPhone 15 Pro). Truyền `DeviceProfile` khi cần tự kiểm soát:
 
-client = LocketClient(session_path="session.json")
+```js
+const { LocketClient, DeviceProfile } = require("locket.js");
 
-if client.is_authenticated():
-    print("Phiên hợp lệ! Đã xác thực với UID:", client.session.uid)
-else:
-    print("Phiên hết hạn hoặc chưa đăng nhập, tiến hành đăng nhập lại...")
-    client.login("user@example.com", "password123")
+const device = new DeviceProfile({
+  modelName: "iPhone 15 Pro",
+  hardwareModel: "iPhone16,1",
+  iosVersion: "18.1.0",
+  appVersion: "2.68.0",
+  buildNumber: "2523",
+});
+
+const client = new LocketClient({ sessionPath: "session.json", device });
+console.log("User-Agent:", device.userAgent);
+
+// Sau này: client.setDevice({ autoEmulate: true }); để về chế độ tự động
 ```
 
----
+## 4. Đăng ảnh & caption
 
-## 3. Giả lập thiết bị iOS chuẩn apple
+```js
+const { NoteType } = require("locket.js");
 
-Thư viện tự động giả lập đầy đủ chữ ký phần cứng của iPhone (Apple IDFA, Vendor ID, Bundle Identifier, Firebase GMPID, Protobuf Flags) giúp tài khoản vận hành tự nhiên, không bị hệ thống Locket gắn cờ bot.
+// Nhãn gradient có sẵn
+await client.moments.post({
+  image: "photo.jpg",
+  noteType: NoteType.FLEX_DEN_HOI_THO_CUOI,
+  isPrivate: false,
+});
 
-```python
-from locket.js import LocketClient
-
-client = LocketClient(session_path="session.json")
-
-# Chế độ 1: Tự động giả lập iPhone thực tế (Mặc định - Khuyên dùng)
-client.set_device(auto_emulate=True)
-
-# Chế độ 2: Tự chỉ định thông số thiết bị iOS của riêng bạn
-client.set_device(
-    auto_emulate=False,
-    installation_id="A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
-    hardware_model="iPhone16,2",     # iPhone 15 Pro Max
-    ios_version="18.2.0",
-    app_version="2.69.0"
-)
+// Tự đặt caption, icon, dải màu
+await client.moments.post({
+  image: "photo.jpg",
+  caption: "Cuối tuần dạo phố ☕",
+  icon: "✨",
+  colors: ["#FF512F", "#DD2476"],
+  textColor: "#FFFFFFE6",
+});
 ```
 
----
+Ảnh tự chuyển sang WebP qua `sharp` rồi upload bằng giao thức resumable của Google Cloud Storage.
 
-## 4. Đăng ảnh & nhãn tùy biến (moments)
+## 5. Đăng video
 
-### Đăng ảnh với nhãn màu có sẵn (`NoteType`)
-
-Thư viện hỗ trợ hơn 158 nhãn preset chính thức của Locket Camera:
-
-```python
-from locket.js import LocketClient, NoteType
-
-client = LocketClient(session_path="session.json")
-
-res = client.moments.post(
-    image="photo.jpg",                      # Đường dẫn file nội bộ hoặc URL mạng
-    caption="Dạo phố cuối tuần ☕",
-    note_type=NoteType.DANG_BAN_TUONG_TU   # Chọn từ danh sách NoteType có sẵn
-)
-
-print("Đăng bài thành công! Moment ID:", res.get("id"))
+```js
+await client.moments.post({
+  video: "clip.mp4",     // tự trích thumbnail
+  noteType: NoteType.MUSIC,
+  caption: "Hậu trường",
+});
 ```
 
-### Đăng ảnh với dải màu gradient tự thiết kế
+Video tự nén HEVC (H.265) dưới 6 MB nhưng giữ nguyên độ phân giải gốc.
 
-```python
-res = client.moments.post(
-    image="coding.jpg",
-    caption="Xuyên đêm lập trình 💻",
-    icon="⚡",
-    colors=["#FF416C", "#8A2387"],         # Gradient Hồng Neon -> Tím Đậm
-    text_color="#FFFFFF"
-)
+## 6. Feed & tương tác
+
+```js
+const feed = await client.moments.getLatest();
+
+const { moments, nextPageToken } = await client.moments.getMoments({ limit: 20 });
+const page2 = await client.moments.getMoments({ limit: 20, pageToken: nextPageToken });
+
+await client.moments.react(momentUid, "❤️");
+await client.moments.comment(momentUid, friendUid, "Ảnh đẹp quá!");
+await client.moments.markAsViewed(momentUid);
+
+const views = await client.moments.getViews(momentUid);
+console.log("Lượt xem:", views.count);
 ```
 
-### Đăng ảnh giới hạn bạn bè nhận bài (recipients)
+## 7. Bạn bè & chặn
 
-```python
-res = client.moments.post(
-    image="family.jpg",
-    caption="Chỉ chia sẻ cho nhóm thân thiết ❤️",
-    recipients=["UID_BAN_BE_1", "UID_BAN_BE_2"]
-)
+```js
+const friends = await client.friends.getAllFriends();
+const groups = await client.friends.getGroupsAndFriends();
+
+const inviteToken = await client.friends.resolveInviteTokenFromUsername("friend_username");
+await client.friends.sendRequestByUsername("friend_username");
+await client.friends.acceptRequest("TARGET_UID");
+
+await client.friends.block("TARGET_UID");
+await client.friends.unblock("TARGET_UID");
+await client.friends.remove("TARGET_UID");
 ```
 
-### Đăng ảnh ở chế độ riêng tư (chỉ mình tôi)
+## 8. Chat & WebSocket real-time
 
-```python
-res = client.moments.post(
-    image="diary.jpg",
-    caption="Nhật ký cá nhân bí mật",
-    is_private=True
-)
+```js
+// Gửi tin nhắn hoặc chia sẻ khoảnh khắc
+await client.chat.sendMessage({ receiverUid: "FRIEND_UID", text: "Chào bạn! ❤️" });
+await client.chat.sendMoment("FRIEND_UID", "MOMENT_UID", "Xem cái này");
+
+// Hộp thư & lịch sử
+const conversations = await client.chat.getConversations();
+const messages = await client.chat.getMessages({ otherUserId: "FRIEND_UID" });
+
+// Cảm xúc & đã đọc
+await client.chat.sendReaction(conversationId, messageId, "🔥🥰");
+await client.chat.removeReaction(conversationId, messageId);
+await client.chat.markAsRead({ conversationUid, sendReadReceipt: false }); // chế độ ẩn
+
+// Lắng nghe tin nhắn mới (tự kết nối lại; cần `ws`)
+await client.chat.listenRealtime("FRIEND_UID", (msg) => console.log("Tin nhắn mới:", msg));
 ```
 
----
+## 9. Xử lý lỗi
 
-## 5. Đăng video dài & tự động nén HEVC
+```js
+const { AuthenticationError, LocketAPIError, StorageUploadError } = require("locket.js");
 
-Máy chủ Locket Camera giới hạn video tải lên phải nhỏ hơn 6 MB. `locket.js` tích hợp sẵn hệ thống nén thích ứng H.265/HEVC theo chuẩn codec phần cứng Apple iOS, cho phép bạn tải lên các video dài (10 đến 15 phút) mà vẫn giữ nét tối đa và dung lượng luôn an toàn dưới 5.7 MB.
-
-### Đăng video cơ bản (tự động nén thông minh)
-
-```python
-from locket.js import LocketClient
-
-client = LocketClient(session_path="session.json")
-
-res = client.moments.post(
-    video="clip_du_lich.mp4",               # File >= 6 MB sẽ tự động nén
-    caption="Kỳ nghỉ tuyệt vời 🏖️"
-)
-
-print("Video Moment ID:", res.get("id"))
+try {
+  await client.login("user@example.com", "sai_mat_khau");
+} catch (err) {
+  if (err instanceof AuthenticationError) console.error("Sai thông tin đăng nhập:", err.message);
+  else if (err instanceof LocketAPIError) console.error(`HTTP ${err.statusCode}:`, err.message);
+  else if (err instanceof StorageUploadError) console.error("Upload thất bại:", err.message);
+  else throw err;
+}
 ```
 
-### Đăng video kèm thanh tiến trình (progress callback)
+## 10. Bước tiếp theo
 
-```python
-from locket.js import LocketClient, NoteType
+- Xem [danh mục API đầy đủ](FEATURES_VI.md) · [English](FEATURES.md).
+- Xem [khởi đầu nhanh](../README_VI.md#khởi-đầu-nhanh) trong README.
+- Báo lỗi / yêu cầu tính năng tại [GitHub Issues](https://github.com/hmk8386/locket.js/issues).
 
-client = LocketClient(session_path="session.json")
-
-def on_progress(percent: int, message: str):
-    print(f"\r[{percent:3d}%] {message}", end="", flush=True)
-
-client.moments.post(
-    video="video_dai_10_phut.mp4",
-    caption="Toàn cảnh chuyến đi 🎬",
-    note_type=NoteType.FLEX_DEN_HOI_THO_CUOI,
-    auto_compress=True,                    # Bật nén thích ứng HEVC
-    priority="balanced",                   # 'video' (ưu tiên nét), 'audio' (ưu tiên nhạc), 'balanced'
-    progress_callback=on_progress
-)
-print("\nĐăng video hoàn tất!")
-```
-
-### Chỉ upload video lấy URL firebase (không tạo bài đăng)
-
-```python
-video_url = client.moments.upload_video(
-    video_path_or_bytes="raw_clip.mp4",
-    auto_compress=True,
-    priority="video"
-)
-print("URL video trên Firebase Storage:", video_url)
-```
-
----
-
-## 6. Feed, tương tác & cảm xúc
-
-### Lấy bảng tin khoảnh khắc mới nhất
-
-```python
-feed = client.moments.get_latest()
-
-for moment in feed:
-    author = moment.get("user", {}).get("first_name", "Ẩn danh")
-    print(f"[{moment.get('id')}] {author}: {moment.get('caption')}")
-```
-
-### Lấy toàn bộ bài đăng của chính mình
-
-```python
-my_moments = client.moments.get_all_my_moments()
-print(f"Bạn đã đăng tổng cộng {len(my_moments)} khoảnh khắc.")
-```
-
-### Xem danh sách bạn bè đã xem bài đăng
-
-```python
-views = client.moments.get_views(moment_id="MOMENT_UID")
-
-for view in views:
-    print(f"- {view.get('first_name')} (UID: {view.get('uid')}) - Biểu cảm: {view.get('emoji', 'Xem thường')}")
-```
-
-### Thả cảm xúc và bình luận vào bài đăng
-
-```python
-# Thả biểu cảm emoji
-client.moments.react(moment_id="MOMENT_UID", emoji="❤️")
-
-# Gửi bình luận
-client.moments.comment(moment_id="MOMENT_UID", text="Khoảnh khắc đỉnh quá bạn ơi! 🔥")
-
-# Xóa bài đăng của chính mình
-client.moments.delete(moment_id="MOMENT_UID")
-```
-
----
-
-## 7. Bạn bè, lời mời & chặn người dùng
-
-### Lấy danh sách bạn bè đầy đủ hồ sơ
-
-```python
-friends = client.friends.get_all_friends()
-
-for friend in friends:
-    print(f"- {friend.get('first_name')} {friend.get('last_name', '')} (@{friend.get('username')}) - UID: {friend.get('uid')}")
-```
-
-### Kết bạn bằng username (tự động giải mã invite link)
-
-```python
-# Hỗ trợ cả username hoặc link locket.cam/<username>
-client.friends.send_request_by_username("leanhminh")
-```
-
-### Quản lý lời mời kết bạn
-
-```python
-# Lấy danh sách lời mời đến và đi
-requests = client.friends.get_friend_requests()
-print(f"Lời mời đến: {len(requests['incoming'])}, Đã gửi: {len(requests['outgoing'])}")
-
-# Chấp nhận lời mời kết bạn
-client.friends.accept_request("UID_NGUOI_GUI")
-```
-
-### Hủy kết bạn, chặn và bỏ chặn
-
-```python
-# Hủy kết bạn (hỗ trợ UID hoặc Username)
-client.friends.remove("UID_HOAC_USERNAME")
-
-# Chặn người dùng (tự động xóa khỏi danh sách bạn bè trên Locket)
-client.friends.block("UID_HOAC_USERNAME")
-
-# Bỏ chặn
-client.friends.unblock("UID_HOAC_USERNAME")
-```
-
----
-
-## 8. Tin nhắn & WebSocket trực tiếp (real-time chat)
-
-### Lấy hộp thư đến (danh sách cuộc trò chuyện)
-
-```python
-conversations = client.chat.get_conversations()
-
-for conv in conversations:
-    unread = conv.get("unread_count", 0)
-    print(f"Hội thoại: {conv.get('id')} | Đối phương UID: {conv.get('peer_uid')} | Chưa đọc: {unread}")
-```
-
-### Gửi tin nhắn văn bản hoặc khoảnh khắc vào phòng chat
-
-```python
-# Gửi tin nhắn văn bản thông thường
-client.chat.send_message(
-    receiver_uid="UID_BAN_BE",
-    text="Xin chào! Bạn đang làm gì đấy? 👋"
-)
-
-# Chia sẻ trực tiếp một khoảnh khắc vào chat (kèm ghi chú tùy chọn)
-client.chat.send_moment(
-    receiver_uid="UID_BAN_BE",
-    moment_uid="MOMENT_UID",
-    text="Xem bài này của tôi nhé 😄"
-)
-```
-
-### Thả cảm xúc & thu hồi tin nhắn
-
-```python
-# Thả cảm xúc emoji (hỗ trợ combo nhiều icon: '❤️', '🔥🥰', '❤️❤️❤️')
-client.chat.send_reaction(
-    conversation_id="CONVERSATION_ID",
-    message_id="MESSAGE_ID",
-    emoji="❤️"
-)
-
-# Gỡ bỏ cảm xúc đã thả
-client.chat.remove_reaction(
-    conversation_id="CONVERSATION_ID",
-    message_id="MESSAGE_ID"
-)
-
-# Thu hồi / Xóa tin nhắn do chính bạn gửi
-client.chat.delete_message(
-    conversation_uid="CONVERSATION_ID",
-    message_uid="MESSAGE_ID"
-)
-```
-
-### Đọc tin nhắn ở chế độ ẩn danh (ghost mode)
-
-```python
-# Lấy lịch sử tin nhắn đồng bộ từ Firestore
-messages = client.chat.get_messages(other_user_id="UID_BAN_BE", fetch_server=True)
-
-# Đánh dấu đã đọc ở chế độ ẩn danh (không báo cho người gửi biết bạn đã xem)
-client.chat.mark_as_read(
-    other_user_id="UID_BAN_BE",
-    send_read_receipt=False            # False = Chế độ ẩn danh, True = Báo đã xem
-)
-```
-
-### Lắng nghe tin nhắn mới thời gian thực qua WebSocket
-
-```python
-def handle_incoming_message(msg):
-    print("\n[Tin nhắn mới]:", msg)
-
-# Mở kết nối thời gian thực wss://api.locketcamera.com/wss_v2/chat (chạy nền bất đồng bộ)
-client.chat.listen_realtime(
-    other_user_id="UID_BAN_BE",
-    callback=handle_incoming_message
-)
-```
-
----
-
-## 9. Xử lý lỗi toàn diện
-
-Mọi ngoại lệ trong thư viện đều kế thừa từ lớp cha `LocketError`, giúp việc bắt lỗi trong ứng dụng sản phẩm cực kỳ thuận tiện:
-
-```python
-from locket.js.exceptions import (
-    LocketError,
-    AuthenticationError,
-    StorageUploadError,
-    LocketAPIError
-)
-
-try:
-    client.moments.post(image="photo.jpg", caption="Test")
-
-except AuthenticationError as e:
-    print("❌ Lỗi phiên/xác thực (sai mật khẩu hoặc token hết hạn):", e)
-
-except StorageUploadError as e:
-    print("❌ Lỗi tải tệp lên Firebase Cloud Storage:", e)
-
-except LocketAPIError as e:
-    print(f"❌ Lỗi từ máy chủ Locket [HTTP {e.status_code}]:", e.message)
-
-except LocketError as e:
-    print("❌ Lỗi chung từ thư viện locket.js:", e)
-```
-
----
-
-## 10. Bộ ví dụ hoàn chỉnh
-
-Trong thư mục [`examples/`](../examples/), bạn có thể tìm thấy toàn bộ 8 script mẫu hoàn chỉnh, có thể chạy thử trực tiếp ngay:
-
-| Tính Năng Thực Nghiệm | Mã Nguồn Tiếng Việt | Mã Nguồn Tiếng Anh |
-|:---|:---|:---|
-| 01. Đăng nhập & Lưu trữ Session | [`examples/vi/01_login_and_session.py`](../examples/vi/01_login_and_session.py) | [`examples/en/01_login_and_session.py`](../examples/en/01_login_and_session.py) |
-| 02. Hồ sơ cá nhân & Cập nhật tên | [`examples/vi/02_user_profile.py`](../examples/vi/02_user_profile.py) | [`examples/en/02_user_profile.py`](../examples/en/02_user_profile.py) |
-| 03. Đăng ảnh & 158+ nhãn NoteType | [`examples/vi/03_post_image_moment.py`](../examples/vi/03_post_image_moment.py) | [`examples/en/03_post_image_moment.py`](../examples/en/03_post_image_moment.py) |
-| 04. Đăng video dài & Nén HEVC | [`examples/vi/04_post_video_moment.py`](../examples/vi/04_post_video_moment.py) | [`examples/en/04_post_video_moment.py`](../examples/en/04_post_video_moment.py) |
-| 05. Bảng tin, Lượt xem & Cảm xúc | [`examples/vi/05_feed_views_reactions.py`](../examples/vi/05_feed_views_reactions.py) | [`examples/en/05_feed_views_reactions.py`](../examples/en/05_feed_views_reactions.py) |
-| 06. Bạn bè, Lời mời & Chặn | [`examples/vi/06_friends_and_contacts.py`](../examples/vi/06_friends_and_contacts.py) | [`examples/en/06_friends_and_contacts.py`](../examples/en/06_friends_and_contacts.py) |
-| 07. Nhắn tin & WebSocket Real-Time | [`examples/vi/07_chat_and_reactions.py`](../examples/vi/07_chat_and_reactions.py) | [`examples/en/07_chat_and_reactions.py`](../examples/en/07_chat_and_reactions.py) |
-| Menu CLI tương tác tổng hợp | [`examples/vi/interactive_demo.py`](../examples/vi/interactive_demo.py) | [`examples/en/interactive_demo.py`](../examples/en/interactive_demo.py) |
-
-```bash
-# Trải nghiệm ngay giao diện dòng lệnh tương tác Tiếng Việt
-python examples/vi/interactive_demo.py
-```
-
----
-
-## 11. Bản quyền & giấy phép
-
-Bản quyền © 2026 **Hmk8386**. Tất cả các quyền được bảo lưu.
-
-Dự án được phân phối chính thức theo giấy phép [PolyForm Noncommercial License 1.0.0](../LICENSE).
-Mọi đóng góp và báo lỗi xin gửi về [GitHub Issues](https://github.com/hmk8386/locket.js/issues).
+> locket.js là dự án dịch ngược không chính thức, **không** liên kết với Locket Camera, Inc. Hãy sử dụng có trách nhiệm và tuân thủ điều khoản của nền tảng.

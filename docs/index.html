@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>locket.js — Unofficial Locket Camera API SDK for Node.js</title>
+  <meta name="description" content="locket.js is an unofficial Node.js SDK for the Locket Camera API. Post moments, chat in real time and manage friends from JavaScript. Install with npm.">
+  <meta name="keywords" content="locket, locket.js, locketjs, locket api, locket camera api, locket sdk, locket camera nodejs">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <link rel="canonical" href="https://hmk8386.github.io/locket.js/">
+  <link rel="alternate" hreflang="vi" href="https://github.com/hmk8386/locket.js/blob/main/README_VI.md">
+  <link rel="alternate" hreflang="en" href="https://github.com/hmk8386/locket.js/blob/main/README.md">
+  <link rel="alternate" hreflang="x-default" href="https://hmk8386.github.io/locket.js/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="locket.js">
+  <meta property="og:title" content="locket.js — Unofficial Locket Camera API SDK for Node.js">
+  <meta property="og:description" content="A reverse-engineered Locket API client for Node.js. Post moments, chat and manage friends in pure JavaScript.">
+  <meta property="og:url" content="https://hmk8386.github.io/locket.js/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="vi_VN">
+  <meta property="og:image" content="https://opengraph.githubassets.com/1/hmk8386/locket.js">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="locket.js — Unofficial Locket Camera API SDK for Node.js">
+  <meta name="twitter:description" content="A reverse-engineered Locket API client for Node.js. Post moments, chat and manage friends in pure JavaScript.">
+  <meta name="twitter:image" content="https://opengraph.githubassets.com/1/hmk8386/locket.js">
+  <meta name="theme-color" content="#141024">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "locket.js",
+        "alternateName": ["locketjs", "locket.js SDK", "Locket Camera API Node.js"],
+        "description": "Unofficial, reverse-engineered Node.js SDK for the Locket Camera backend. Automate moments, chat, friends and profiles from JavaScript.",
+        "url": "https://hmk8386.github.io/locket.js/",
+        "codeRepository": "https://github.com/hmk8386/locket.js",
+        "downloadUrl": "https://www.npmjs.com/package/locket.js",
+        "programmingLanguage": "JavaScript",
+        "runtimePlatform": "Node.js 18 or newer",
+        "license": "https://github.com/hmk8386/locket.js/blob/main/LICENSE",
+        "keywords": "locket, locket.js, locket api, locket camera api, locket sdk, nodejs",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "Hmk8386",
+          "url": "https://github.com/hmk8386"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is locket.js?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "locket.js is an unofficial, open-source Node.js SDK for the Locket Camera API. It wraps the private endpoints used by the mobile app so developers can post moments, read feeds, manage friends and chat from JavaScript. It is published on npm and hosted on GitHub."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there an official Locket API?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Locket Camera does not document a public API for third-party developers. locket.js is reverse-engineered from the mobile app and is not affiliated with, endorsed by, or associated with Locket Camera, Inc. Its endpoints may change at any time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I use the Locket API from Node.js?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Run npm install locket.js, create a LocketClient, log in once, then use client.user, client.moments, client.friends and client.chat. A complete quick start is available in the project README and integration guide."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which Node.js versions does locket.js support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Node.js 18 or newer is required. sharp handles image processing and ws is only needed for real-time chat."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #141024;
+      --panel: #1e1835;
+      --panel-2: #261f43;
+      --text: #f2eefc;
+      --muted: #b6add2;
+      --accent: #ff5fa2;
+      --accent-2: #9b6cff;
+      --border: #372c5c;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 520px at 80% -10%, #37215e 0%, transparent 60%), var(--bg);
+      color: var(--text);
+      font: 16px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: #d3bcff; text-decoration: none; }
+    a:hover { color: #fff; text-decoration: underline; }
+    .wrap { width: min(960px, 92vw); margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 800; font-size: 20px; color: #fff; letter-spacing: -.02em; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+    .hero { padding: 72px 0 44px; text-align: center; }
+    .eyebrow {
+      display: inline-block; padding: 5px 12px; border: 1px solid var(--border);
+      border-radius: 999px; color: var(--muted); font-size: 13px; background: var(--panel);
+    }
+    h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.08; letter-spacing: -.03em; margin: 22px 0 16px; }
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lede { max-width: 660px; margin: 0 auto; color: var(--muted); font-size: 18px; }
+    .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 30px 0 20px; }
+    .btn {
+      display: inline-block; padding: 12px 20px; border-radius: 10px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--panel-2); color: #fff;
+    }
+    .btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-color: transparent; color: #1a1024; }
+    .btn:hover { text-decoration: none; filter: brightness(1.1); }
+    .install {
+      display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px;
+      background: #0d0a18; border: 1px solid var(--border); border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px;
+    }
+    section { padding: 44px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 8px; }
+    h3 { font-size: 18px; margin: 24px 0 6px; }
+    p { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .card strong { display: block; color: #fff; margin-bottom: 6px; }
+    .card p { margin: 0; font-size: 15px; }
+    pre {
+      background: #0d0a18; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; overflow-x: auto; font-size: 14px; line-height: 1.6;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 15px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: #fff; }
+    td { color: var(--muted); }
+    details { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-top: 12px; }
+    summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details p { margin: 10px 0 2px; }
+    footer { padding: 34px 0 60px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+    .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">locket<span>.js</span></div>
+      <nav aria-label="Main navigation">
+        <a href="#what">About</a>
+        <a href="#features">Features</a>
+        <a href="#quickstart">Quick start</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/hmk8386/locket.js">GitHub</a>
+        <a href="https://www.npmjs.com/package/locket.js">npm</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <span class="eyebrow">Unofficial SDK · Open source · npm package</span>
+        <h1>The <em>Locket Camera API</em> for Node.js</h1>
+        <p class="lede">locket.js is a reverse-engineered Locket API client that lets you post moments, read feeds, chat in real time and manage friends from pure JavaScript — no iOS device required.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/hmk8386/locket.js">View on GitHub ⭐</a>
+          <a class="btn" href="#quickstart">Get started</a>
+        </div>
+        <div class="install"><span>$</span> npm install locket.js</div>
+      </div>
+
+      <section id="what">
+        <h2>What is locket.js?</h2>
+        <p>Searching for “locket api”, “locket.js” or “locket camera nodejs”? This is it. locket.js is a Node.js SDK that talks to the same private backend used by the Locket Camera mobile app. It handles Firebase authentication, token refresh, iPhone device emulation, media conversion and the WebSocket chat stream for you, so you can focus on building your bot, automation or integration.</p>
+        <p>The project is hosted on GitHub, published as the npm package <code>locket.js</code>, licensed under PolyForm Noncommercial 1.0.0, and maintained by <a href="https://github.com/hmk8386">Hmk8386</a>. It is unofficial and not affiliated with Locket Camera, Inc.</p>
+        <table>
+          <thead><tr><th>Detail</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Package</td><td><a href="https://www.npmjs.com/package/locket.js">npmjs.com/package/locket.js</a></td></tr>
+            <tr><td>Source</td><td><a href="https://github.com/hmk8386/locket.js">github.com/hmk8386/locket.js</a></td></tr>
+            <tr><td>Runtime</td><td>Node.js 18 or newer</td></tr>
+            <tr><td>Language</td><td>JavaScript (with TypeScript declarations)</td></tr>
+            <tr><td>Full API catalog</td><td><a href="https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES.md">FEATURES.md</a> · <a href="https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES_VI.md">Tiếng Việt</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="features">
+        <h2>Features</h2>
+        <p>Everything you need to automate a Locket account from a Node.js script.</p>
+        <div class="grid">
+          <div class="card"><strong>Authentic iOS emulation</strong><p>iPhone hardware identifiers, <code>com.locket.Locket</code> bundle ID, Firebase GMPID and Protobuf analytics payloads.</p></div>
+          <div class="card"><strong>Automatic token renewal</strong><p>Firebase JWT idToken is refreshed in the background before it expires.</p></div>
+          <div class="card"><strong>Smart media pipeline</strong><p>Images converted to optimized WebP with sharp; videos compressed to HEVC under 6 MB and uploaded via resumable upload.</p></div>
+          <div class="card"><strong>Real-time chat</strong><p>Listen for incoming messages over WebSocket with automatic reconnect, plus reactions and read receipts.</p></div>
+          <div class="card"><strong>158+ caption presets</strong><p>Gradient pill badges through NoteType, plus custom captions, emoji icons and hex color pairs.</p></div>
+          <div class="card"><strong>Typed errors</strong><p>AuthenticationError, LocketAPIError and StorageUploadError for predictable error handling.</p></div>
+        </div>
+      </section>
+
+      <section id="quickstart">
+        <h2>Quick start</h2>
+        <p>Install the package and authenticate once — the session is saved to disk for subsequent runs.</p>
+<pre><code>const { LocketClient } = require("locket.js");
+
+(async () =&gt; {
+  const client = new LocketClient({ sessionPath: "locket.js_session.json" });
+
+  if (!client.isAuthenticated()) {
+    await client.login("you@example.com", "your_password");
+  }
+
+  const profile = await client.user.getProfile();
+  console.log(`Signed in as ${profile.first_name} (@${profile.username})`);
+
+  const moment = await client.moments.post({
+    image: "photo.jpg",
+    caption: "Posted with locket.js ✨",
+  });
+  console.log("Moment posted:", moment.canonical_uid);
+})().catch(console.error);</code></pre>
+        <table>
+          <thead><tr><th>Module</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>client.user</code></td><td>Profiles, names, birthdate, avatar, client data</td></tr>
+            <tr><td><code>client.moments</code></td><td>Photo/video posts, feed, pagination, reactions, comments, views</td></tr>
+            <tr><td><code>client.friends</code></td><td>Friend lists, requests, groups, username lookup, blocking</td></tr>
+            <tr><td><code>client.chat</code></td><td>Direct messages, reactions, read receipts, real-time WebSocket</td></tr>
+          </tbody>
+        </table>
+        <p>Read the <a href="https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md">step-by-step integration guide</a> for more examples.</p>
+      </section>
+
+      <section id="faq">
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>What is locket.js?</summary>
+          <p>locket.js is an unofficial, open-source Node.js SDK for the Locket Camera API. It wraps the private endpoints used by the mobile app so developers can post moments, read feeds, manage friends and chat from JavaScript. It is published on npm and hosted on GitHub.</p>
+        </details>
+        <details>
+          <summary>Is there an official Locket API?</summary>
+          <p>Locket Camera does not document a public API for third-party developers. locket.js is reverse-engineered from the mobile app and is not affiliated with, endorsed by, or associated with Locket Camera, Inc. Its endpoints may change at any time.</p>
+        </details>
+        <details>
+          <summary>How do I use the Locket API from Node.js?</summary>
+          <p>Run <code>npm install locket.js</code>, create a <code>LocketClient</code>, log in once, then use <code>client.user</code>, <code>client.moments</code>, <code>client.friends</code> and <code>client.chat</code>. A complete quick start is available in the project README and integration guide.</p>
+        </details>
+        <details>
+          <summary>Which Node.js versions does locket.js support?</summary>
+          <p>Node.js 18 or newer is required. sharp handles image processing and ws is only needed for real-time chat.</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <div class="links">
+        <a href="https://github.com/hmk8386/locket.js">GitHub repository</a>
+        <a href="https://www.npmjs.com/package/locket.js">npm package</a>
+        <a href="https://github.com/hmk8386/locket.js/issues">Issues</a>
+        <a href="https://github.com/hmk8386/locket.js/blob/main/README_VI.md">Tiếng Việt</a>
+        <a href="https://github.com/hmk8386/locket.js/blob/main/LICENSE">License</a>
+      </div>
+      <p>© 2026 Hmk8386. Unofficial project — not affiliated with Locket Camera, Inc. Use responsibly and respect the platform's terms of service.</p>
+    </footer>
+  </div>
+</body>
+</html>

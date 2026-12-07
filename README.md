@@ -1,8 +1,8 @@
-# locket.js - The unofficial Node.js SDK for Locket Camera
+# locket.js — Unofficial Locket Camera API SDK for Node.js
 
 <p align="center">
   <b>Unofficial Node.js SDK for the Locket Camera backend</b><br>
-  Interact with Locket accounts programmatically - moments, chat, friends, profiles - in pure JavaScript.
+  A Locket API client for Node.js: interact with Locket accounts programmatically — moments, chat, friends, profiles — in pure JavaScript.
 </p>
 
 <p align="center">
@@ -21,6 +21,7 @@
 |:---|:---|
 | [README.md](https://github.com/hmk8386/locket.js/blob/main/README.md) | Overview, installation & quick start (you are here) |
 | [README_VI.md](https://github.com/hmk8386/locket.js/blob/main/README_VI.md) | This page in Vietnamese |
+| [Live docs site](https://hmk8386.github.io/locket.js/) | Search-friendly landing page with links to all docs |
 | [docs/INTEGRATION.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md) · [VI](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION_VI.md) | Step-by-step integration guide |
 | [docs/FEATURES.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES.md) · [VI](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES_VI.md) | Full API catalog - every class, method and parameter |
 
@@ -42,6 +43,9 @@
 - [Testing](#testing)
 - [Contributing](#contributing)
 - [Links](#links)
+  - [Related Locket projects](#related-locket-projects)
+- [FAQ](#faq)
+- [Star the project](#star-the-project)
 - [License](#license)
 - [Disclaimer](#disclaimer)
 
@@ -49,7 +53,9 @@
 
 ## Overview
 
-**`locket.js`** is a reverse-engineered Node.js SDK that provides direct programmatic access to the Locket Camera backend. It allows developers, bot creators, and automation engineers to interact with Locket accounts from Node.js - without an iOS device.
+**`locket.js`** (also written **locketjs** or **locket.js SDK**) is a reverse-engineered **Locket Camera API** client for Node.js. It gives developers, bot creators and automation engineers direct programmatic access to Locket accounts — post photo and video moments, read the feed, manage friends and chat in real time — without an iOS device.
+
+If you came here searching for *"locket api"*, *"locket camera api"* or *"locket.js"*, this repository is the npm package and source code behind that name.
 
 > **Status:** pre-1.0 (`0.0.x`). APIs may change between minor versions. See [Disclaimer](#disclaimer).
 
@@ -348,6 +354,38 @@ Special thanks to [@huuhieu17](https://github.com/huuhieu17) for paginated `getM
 - **Source code:** [github.com/hmk8386/locket.js](https://github.com/hmk8386/locket.js)
 - **Issues & feature requests:** [github.com/hmk8386/locket.js/issues](https://github.com/hmk8386/locket.js/issues)
 - **Security policy:** [SECURITY.md](https://github.com/hmk8386/locket.js/blob/main/SECURITY.md)
+- **Live docs:** [hmk8386.github.io/locket.js](https://hmk8386.github.io/locket.js/)
+
+### Related Locket projects
+
+- [locketlam](https://github.com/leanhminh2104/locketlam) — the original Python implementation.
+- [locket-api](https://github.com/jumpogpo/locket-api) — an unofficial TypeScript SDK for the same private mobile API.
+
+## FAQ
+
+### What is locket.js?
+
+`locket.js` is an unofficial, open-source **Node.js SDK for the Locket Camera API**. It wraps the private endpoints used by the Locket mobile app so you can automate moments, chat and friends from a Node.js script. It is published on npm as [`locket.js`](https://www.npmjs.com/package/locket.js) and developed on GitHub.
+
+### Is there an official Locket API?
+
+Locket Camera does not document a public API for third-party developers. This project is **reverse-engineered from the mobile app** and is not affiliated with, endorsed by, or associated with Locket Camera, Inc. Endpoints can change at any time.
+
+### How do I use the Locket API from Node.js?
+
+Install with `npm install locket.js`, create a `LocketClient`, log in once, and call the feature modules (`client.user`, `client.moments`, `client.friends`, `client.chat`). See the [quick start](#quick-start) above and the [step-by-step integration guide](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md).
+
+### Which Node.js versions are supported?
+
+Node.js 18 or newer. `sharp` handles image processing; `ws` is only needed for real-time chat.
+
+### Is locket.js safe to use?
+
+It emulates an iPhone client to talk to the same backend the app uses, but **no unofficial client can guarantee an account will never be flagged**. Use it responsibly, respect Locket's terms of service, and read the [disclaimer](#disclaimer).
+
+## Star the project
+
+If `locket.js` helped you, please **star the [GitHub repository](https://github.com/hmk8386/locket.js)** — it makes the project easier for other developers to find when they search for a Locket API SDK.
 
 ## License
 

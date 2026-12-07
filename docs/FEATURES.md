@@ -1,256 +1,174 @@
 ﻿# locket.js — Full API Catalog
 
-> **What is this file for?**
-> This is the **API reference** — a complete catalog of every class, method, parameter and return type in locket.js. Read this file when you need to **look up a specific method name, what parameters it takes, or what it returns**.
+> **What is this file for?** This is the API reference: every class, method, parameter and return value in the current Node.js SDK (`0.0.x`). For a first run, read [README.md](../README.md); for step-by-step examples, read [INTEGRATION.md](INTEGRATION.md).
 
 | If you want to... | Go to |
 |:---|:---|
-| **Introduction, install & quick start** | [README.md](../README.md) (EN) · [README_VI.md](../README_VI.md) (VI) |
-| **Step-by-step integration code examples** | [INTEGRATION.md](INTEGRATION.md) (EN) · [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) |
-| **Complete runnable scripts** | [examples/en/](../examples/en/) (EN) · [examples/vi/](../examples/vi/) (VI) |
-| **Vietnamese version of this catalog** | [FEATURES_VI.md](FEATURES_VI.md) |
+| Introduction, install & quick start | [README.md](../README.md) (EN) · [README_VI.md](../README_VI.md) (VI) |
+| Step-by-step integration examples | [INTEGRATION.md](INTEGRATION.md) (EN) · [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) |
+| Vietnamese version of this catalog | [FEATURES_VI.md](FEATURES_VI.md) |
 
-> **Version**: 0.0.1 · **Package**: [locket.js](https://www.npmjs.com/package/locket.js) · **Author**: Hmk8386 · **License**: PolyForm-Noncommercial-1.0.0
+> **Version:** 0.0.4 · **Package:** [locket.js on npm](https://www.npmjs.com/package/locket.js) · **License:** PolyForm-Noncommercial-1.0.0
 
 ---
-
 
 ## Table of contents
 
 1. [Architecture overview](#1-architecture-overview)
-2. [Hardware & device fingerprint emulation (`DeviceProfile`)](#2-hardware--device-fingerprint-emulation-deviceprofile)
-3. [Authentication & session engine (`SessionManager`)](#3-authentication--session-engine-sessionmanager)
-4. [User profile module (`client.user`)](#4-user-profile-module-clientuser)
-5. [Moments & media pipeline (`client.moments`)](#5-moments--media-pipeline-clientmoments)
-6. [Friends, groups & moderation (`client.friends`)](#6-friends-groups--moderation-clientfriends)
-7. [Direct messaging & real-time WebSockets (`client.chat`)](#7-direct-messaging--real-time-websockets-clientchat)
-8. [Exception hierarchy](#8-exception-hierarchy)
-9. [Packaging & publishing guide](#9-packaging--publishing-guide)
-10. [Copyright & license](#-copyright--license)
+2. [`LocketClient`](#2-locketclient)
+3. [`DeviceProfile`](#3-deviceprofile)
+4. [`SessionManager`](#4-sessionmanager)
+5. [`client.user`](#5-clientuser)
+6. [`client.moments`](#6-clientmoments)
+7. [`client.friends`](#7-clientfriends)
+8. [`client.chat`](#8-clientchat)
+9. [Exceptions](#9-exceptions)
+10. [Packaging & publishing](#10-packaging--publishing)
 
 ---
 
 ## 1. Architecture overview
 
-The `locket.js` library is organized in a modular, client-centric design:
-
 ```
 locket.js/
-├── LocketClient (Entry Point)
-│   ├── .device   -> DeviceProfile (iOS emulation & headers)
-│   ├── .session  -> SessionManager (Tokens & auto-refresh)
-│   ├── .user     -> UserModule (Profile & account settings)
-│   ├── .moments  -> MomentsModule (Photos, videos & notes)
-│   ├── .friends  -> FriendsModule (Friends, groups, lookup)
-│   └── .chat     -> ChatModule (Direct messages & WebSockets)
+├── LocketClient (entry point)
+│   ├── .device   -> DeviceProfile  (iOS emulation, headers, analytics)
+│   ├── .session  -> SessionManager (Firebase auth & token refresh)
+│   ├── .user     -> UserModule     (profile & settings)
+│   ├── .moments  -> MomentsModule  (media, feed, reactions)
+│   ├── .friends  -> FriendsModule  (friends, groups, blocking)
+│   └── .chat     -> ChatModule     (messages & WebSocket)
+└── index.js exports all of the above, NoteType and ReactionEmoji
 ```
 
----
+All module methods are `async` unless marked otherwise. The client is CommonJS: `const { LocketClient } = require("locket.js");`
 
-## 2. Hardware & device fingerprint emulation (`DeviceProfile`)
+## 2. `LocketClient`
 
-Ensures all outgoing HTTP and WebSocket connections emulate an authentic iPhone device, avoiding bot detection and App Check blocks.
+| Member | Signature | Description |
+|:---|:---|:---|
+| constructor | `new LocketClient({ sessionPath, device })` | Creates the client; loads a saved session from `sessionPath` when present. |
+| `login` | `await client.login(email, password)` | Authenticates with Firebase and persists the session. |
+| `isAuthenticated` | `client.isAuthenticated()` | Returns `true` when a usable session exists. |
+| `setDevice` | `client.setDevice(options)` | Replaces the device profile; accepts a `DeviceProfile` or plain options. |
+| `postApi` | `await client.postApi(endpoint, payload, options)` | Low-level POST to a Locket backend endpoint (escapes when a module has no wrapper). |
 
-### Emulation toggle: automatic (true) vs. user-provided (false)
-You can seamlessly switch modes using `client.set_device(...)` or when instantiating `DeviceProfile(...)`:
-- **`auto_emulate=True` (Default)**: The library automatically picks a realistic iPhone model and generates all required identifiers (`installation_id`, User-Agent, experiments).
-- **`auto_emulate=False`**: Gives full control to the user to inject their exact physical iPhone credentials (`installation_id`, `hardware_model`, `ios_version`, `custom_user_agent`, etc.).
+## 3. `DeviceProfile`
 
-```python
-from locket.js import LocketClient
+Emulates an authentic iPhone for HTTP and WebSocket calls. `autoEmulate: true` (default) picks a random modern iPhone; `false` uses values you provide.
 
-client = LocketClient()
+```js
+const { LocketClient, DeviceProfile } = require("locket.js");
 
-# Mode 1: Automatic realistic emulation (True)
-client.set_device(auto_emulate=True)
-
-# Mode 2: User custom hardware credentials (False)
-client.set_device(
-    auto_emulate=False,
-    installation_id="YOUR_CUSTOM_UUID",       # Physical device installation ID
-    hardware_model="iPhone16,2",              # e.g., iPhone 15 Pro Max
-    ios_version="18.2.0",                     # iOS firmware version
-    app_version="2.69.0"                      # Locket client version
-)
+const device = new DeviceProfile({
+  modelName: "iPhone 15 Pro",
+  hardwareModel: "iPhone16,1",   // or "hw/iPhone16_1"
+  iosVersion: "18.1.0",
+  appVersion: "2.68.0",
+  buildNumber: "2523",
+});
+const client = new LocketClient({ sessionPath: "session.json", device });
 ```
 
-### Supported preset models (when `auto_emulate=True`)
-- `iPhone 13 Pro` (`hw/iPhone14_2`, iOS `17.4.1`)
-- `iPhone 13` (`hw/iPhone14_5`, iOS `17.5.1`)
-- `iPhone 14 Pro` (`hw/iPhone15_2`, iOS `17.6.1`)
-- `iPhone 14 Pro Max` (`hw/iPhone15_3`, iOS `18.0.1`)
-- `iPhone 15 Pro` (`hw/iPhone16_1`, iOS `18.1.0`)
+| Member | Type | Description |
+|:---|:---|:---|
+| `autoEmulate` | boolean | Use built-in presets (`true`) or custom values (`false`). |
+| `installationId` | string | 22-character installation identifier. |
+| `bundleId` | string | Defaults to `com.locket.Locket`. |
+| `appVersion` / `buildNumber` | string | Locket client version metadata. |
+| `modelInfo` | object | `{ name, model, hw, ios }`. |
+| `userAgent` | getter | iOS-formatted User-Agent. |
+| `analyticsData` | getter | Protobuf experiment flags and client metadata. |
+| `defaultHeaders` | getter | Headers including `x-ios-bundle-identifier`. |
+| `setCustomDevice(options)` | method | Switch to custom hardware values. |
+| `enableAutoEmulation()` | method | Switch back to automatic presets. |
+| `toDict()` | method | Serialize for session storage. |
 
-### Attributes & methods
-| Property / Method | Type | Description |
-| :--- | :--- | :--- |
-| `auto_emulate` | `bool` | `True` for library presets; `False` for custom user input. |
-| `set_device(...)` | Method | Configures or updates device emulation parameters. |
-| `installation_id` | `str` | Persistent installation UUID per session. |
-| `bundle_id` | `str` | Bundle identifier: `com.locket.Locket`. |
-| `user_agent` | `str` | Formatted iOS user agent string (or custom user-agent). |
-| `analytics_data` | `dict` | Google Protobuf experiment flags and client metadata. |
-| `default_headers` | `dict` | Headers containing `x-ios-bundle-identifier` and user agent. |
-| `to_dict()` | `dict` | Serializes profile for session storage. |
-| `from_dict(data)` | `classmethod`| Reconstructs profile from stored dictionary. |
+Built-in presets: iPhone 13 Pro, iPhone 13, iPhone 14 Pro, iPhone 14 Pro Max, iPhone 15 Pro.
 
----
+## 4. `SessionManager`
 
-## 3. Authentication & session engine (`SessionManager`)
+| Method | Signature | Description |
+|:---|:---|:---|
+| `load` | `session.load()` | Load session JSON from disk. |
+| `save` | `session.save()` | Persist session JSON (mode `0600` outside Windows). |
+| `login` | `await session.login(email, password)` | Firebase password sign-in. |
+| `refresh` | `await session.refresh()` | Force token renewal via Secure Token API. |
+| `getValidToken` | `await session.getValidToken()` | Return a valid `idToken`, refreshing in the background when near expiry. |
 
-Manages Firebase JWT credentials, refresh tokens, and persistence.
+## 5. `client.user`
 
-### Methods
-| Method | Parameters | Returns | Description |
-| :--- | :--- | :--- | :--- |
-| `client.login(email, password)` | `email: str`, `password: str` | `dict` | Authenticates with Firebase and saves session. |
-| `client.is_authenticated()` | None | `bool` | Returns `True` if active tokens exist. |
-| `client.session.get_valid_token()`| None | `str` | Returns a valid `idToken`, **auto-refreshing in background** if near expiration. |
-| `client.session.refresh()` | None | None | Manually forces token renewal via Secure Token API. |
-| `client.session.save()` | None | None | Persists session to JSON file. |
-| `client.session.load()` | None | `bool` | Loads session from disk if present. |
+| Method | Description |
+|:---|:---|
+| `getProfile(userUid = null)` | Current profile or another user by UID. |
+| `getProfileByUsername(username)` | Resolve a `locket.cam/<username>` profile. |
+| `updateProfile(kwargs)` | Low-level profile update. |
+| `updateName(firstName, lastName)` | Change display name. |
+| `updateBirthdate(birthdate)` | Set birthdate (`YYYY-MM-DD`). |
+| `updateAvatar(imageOrUrl)` | Local path, bytes or Firebase Storage URL. |
+| `uploadAvatar(filePathOrBytes)` | Upload a local avatar (auto WebP conversion). |
+| `syncClientData(options)` | Sync app version / push notification settings. |
+| `setNotificationToken(options)` | Register a push notification token. |
 
----
+## 6. `client.moments`
 
-## 4. User profile module (`client.user`)
+| Method | Description |
+|:---|:---|
+| `post(options)` | Publish a photo/video moment; see options below. |
+| `getLatest()` | Latest feed from friends. |
+| `getMoments({ filteredByUserId, limit, pageToken })` | Cursor-paginated moment history; returns `{ moments, nextPageToken }`. |
+| `getAllMyMoments(options)` | All of your own moments. |
+| `getSharedMomentsByUsername(username, limit)` | A friend's latest shared moments. |
+| `getSharedMomentsByUser(userUid, limit)` | Same, by UID. |
+| `getViews(momentUid)` | View count and viewers. |
+| `react(momentUid, reaction)` | Add an emoji reaction. |
+| `comment(momentUid, receiverUid, text)` | Comment (delivered as a chat message). |
+| `markAsViewed(momentUid)` | Mark a moment as viewed. |
+| `delete(momentUid)` | Delete one of your moments. |
+| `getFilters()` | Available camera filters. |
+| `getRollcallPosts(weekOfYear, year)` | Rollcall banner posts. |
 
-Handles user profile details, name modifications, and settings synchronization.
+`post()` options: `image` (path/Buffer/Storage URL), `video`, `caption`, `icon`, `colors` (hex pair), `textColor`, `noteType`, `isPrivate`, `recipients`. Images are converted to WebP with `sharp`; videos are compressed to HEVC under 6 MB with a thumbnail extracted automatically. `NoteType` and `caption_presets.json` provide 158+ gradient pill presets.
 
-### Methods
-| Method | Parameters | Description |
-| :--- | :--- | :--- |
-| `get_profile(user_uid=None)` | `user_uid: str` (optional) | Retrieves profile of current user or target UID. |
-| `get_profile_by_username(username)` | `username: str` | Looks up public user profile directly by Locket username. |
-| `update_name(first_name, last_name)`| `first_name: str`, `last_name: str` | Changes display name on Locket. |
-| `update_birthdate(birthdate)` | `birthdate: str` (`YYYY-MM-DD`) | Updates account birthdate. |
-| `update_avatar(image_url)` | `image_url: str` | Sets new profile picture from Firebase Storage URL. |
-| `sync_client_data(...)` | `push_notifications: bool`, `extra_data: dict` | Syncs app configuration and push notification preferences. |
-| `set_notification_token(fcm_token)` | `fcm_token: str` | Registers Firebase Cloud Messaging (FCM) device token. |
+## 7. `client.friends`
 
----
+| Method | Description |
+|:---|:---|
+| `getAllFriends()` | All friends with profile details. |
+| `getGroupsAndFriends()` | Groups and their members. |
+| `getFriendRequests()` | Incoming/outgoing requests. |
+| `resolveInviteTokenFromUsername(username)` | Resolve a username to an invite token. |
+| `fetchUserByInviteToken(inviteToken)` | Look up a user by invite token. |
+| `sendRequest(userUid, source)` / `sendRequestByUsername(username)` | Send a friend request. |
+| `acceptRequest(userUid)` | Accept a request. |
+| `remove(userUid)` / `block(userUid)` / `unblock(userUid)` | Manage contacts (UID or `@username` where supported). |
+| `suggestFriends(phoneContacts)` | Contact-based friend suggestions. |
 
-## 5. Moments & media pipeline (`client.moments`)
+## 8. `client.chat`
 
-Manages capturing, compressing, and posting photos and videos to the Locket feed.
+| Method | Description |
+|:---|:---|
+| `getConversations()` | Inbox list. |
+| `getMessages({ otherUserId })` | History with one user (local cache + server fetch). |
+| `sendMessage({ receiverUid, text })` | Send a direct message. |
+| `sendMoment(receiverUid, momentUid, text)` | Share a moment into chat. |
+| `sendReaction(conversationId, messageId, emoji)` | React with one emoji or a combo. |
+| `removeReaction(conversationId, messageId)` | Remove a reaction. |
+| `markAsRead({ conversationUid, sendReadReceipt })` | Mark read; `false` = ghost mode. |
+| `deleteMessage(conversationUid, messageUid)` | Recall your own message. |
+| `listenRealtime(otherUserId, onMessage, options)` | WebSocket listener with auto-reconnect (requires `ws`). |
 
-### Supported note overlay types (`NoteType`)
-- **General & Functional (`NoteType`)**:
- - `NoteType.STANDARD`: Default text overlay.
- - `NoteType.REVIEW`: Rating and review badge.
- - `NoteType.MUSIC`: Song caption badge.
- - `NoteType.LOCATION`: Geolocation tag.
- - `NoteType.WEATHER`: Live weather tag.
- - `NoteType.TIME`: Timestamp overlay.
- - `NoteType.STREAK`: Streak count badge.
- - `NoteType.POLL`: Interactive question.
- - `NoteType.COLOR_PALETTE`: Artistic color palette.
-- **Decorative & Lifestyle**:
- - `NoteType.OOTD`: Outfit of the day.
- - `NoteType.PARTY_TIME`: Celebration / Party .
- - `NoteType.GOOD_MORNING`: Morning greeting .
- - `NoteType.GOODNIGHT`: Goodnight .
- - `NoteType.MISS_YOU`: Miss you heart badge .
-- **In Love & Couple**:
- - `NoteType.IN_LOVE_LONGING`, `NoteType.IN_LOVE_MISS`, `NoteType.IN_LOVE_HUG`, `NoteType.IN_LOVE_JEALOUS`, `NoteType.IN_LOVE_DUCK`, `NoteType.IN_LOVE_POUT`, `NoteType.IN_LOVE_REPLY`.
+## 9. Exceptions
 
-### Video limits:
-- **Duration**: Uncapped by API (supports **10s, 30s, 60s (1 min)** or longer).
-- **Max File Size**: Firebase Storage enforces a strict hard limit of **< 6 MB (6,291,455 bytes)**. Videos must be encoded below 6 MB.
+All extend `LocketError`: `AuthenticationError`, `LocketAPIError` (with `statusCode` and `responseData`), `StorageUploadError`.
 
-### Methods
-| Method | Parameters | Description |
-| :--- | :--- | :--- |
-| `upload_image(file_or_bytes)` | `str` path or `bytes` | Auto-converts to `.webp` and uploads via Google Resumable protocol with authentic `downloadTokens`. |
-| `upload_video(file_or_bytes)` | `str` path or `bytes` | Uploads `.mp4` video to Locket Video Storage (< 6 MB limit check). |
-| `post(...)` | `image`, `caption`, `video`, `note_type`, `is_private`, `recipients` | Posts a photo or video moment with customizable note styling. Set `is_private=True` to send to yourself only. |
-| `get_latest()` | None | Retrieves latest moments feed from all friends. |
-| `get_shared_moments_by_username(username, limit=None)` (or `get_posts_by_username`) | `username: str`, `limit: int` | **Retrieves actual moments (photos/videos) shared by a user**, filtering out pure text chat messages, returning genuine moments with `moment_uid` and `thumbnail_url`. |
-| `get_shared_moments_by_user(user_uid, limit=None)` | `user_uid: str`, `limit: int` | Retrieves genuine shared moments by User UID. |
-| `get_views(moment_uid)` | `moment_uid: str` | **Fetches view count and list of users who viewed your moment (`getMomentViews`).** |
-| `comment(moment_uid, receiver_uid, text)` | `moment_uid: str`, `receiver_uid: str`, `text: str` | **Comments on a moment (`sendChatMessageV2`)**, which links the moment directly inside the chat conversation. |
-| `react(moment_uid, reaction="❤️", from_memory=False)` | `moment_uid: str`, `reaction: str` | **Sends emoji reaction to a photo or video moment** (`reactToMoment`). |
-| `get_filters()` | None | Fetches available camera filters. |
-| `mark_as_viewed(moment_uid)` | `moment_uid: str` | Sends view signal for a specific moment. |
-| `get_rollcall_posts(week_of_year=None, year=None, source="banner")` | `week_of_year: int`, `year: int`, `source: str` | Retrieves weekly Rollcall event posts (auto-calculates current ISO week). |
-| `delete(moment_uid)` | `moment_uid: str` | Deletes a previously posted moment. |
+## 10. Packaging & publishing
 
----
-
-## 6. Friends, groups & moderation (`client.friends`)
-
-Complete control over contacts, friend requests, groups, and user moderation.
-
-### Methods
-| Method | Parameters | Description |
-| :--- | :--- | :--- |
-| `get_groups_and_friends()` | None | Retrieves list of joined groups (`getGroupsState`). |
-| `get_all_friends()` | None | **Retrieves complete list of friends with full profile details (UID, Names, Username, Avatar).** |
-| `resolve_invite_token_from_username(username)` | `username: str` | Resolves public link `https://locket.cam/<username>` into real iOS invite token. |
-| `fetch_user_by_invite_token(invite_token)` | `invite_token: str` | Looks up detailed profile information by invite token. |
-| `send_request(user_uid, source="inviteCardPopup")` | `user_uid: str`, `source: str` | Sends friend request matching genuine iOS payload. |
-| `send_request_by_username(username)`| `username: str` | Resolves token and sends friend request directly by username. |
-| `accept_request(user_uid)` | `user_uid: str` | Accepts an incoming friend request. |
-| `remove(user_uid)` | `user_uid: str` | Removes friend. |
-| `block(user_uid)` | `user_uid: str` | Blocks user. |
-| `unblock(user_uid)` | `user_uid: str` | Unblocks user. |
-| `suggest_friends(phone_contacts)` | `phone_contacts: list` | Retrieves friend recommendations from phone numbers. |
-
-
----
-
-## 7. Direct messaging & real-time WebSockets (`client.chat`)
-
-Real-time interactions over HTTPS and WebSocket connections.
-
-### Methods
-| Method | Parameters | Description |
-| :--- | :--- | :--- |
-| `send_message(receiver_uid, text=None, moment_uid=None)` | `receiver_uid: str`, `text: str`, `moment_uid: str` | Sends text message, full-sized emoji, or attaches a moment (auto-synced). |
-| `send_moment(receiver_uid, moment_uid, text=None)` | `receiver_uid: str`, `moment_uid: str`, `text: str` | **Shares a moment directly into chat** (yours or any friend's). **Leave `text=None` to send purely the standalone moment without text!** |
-| `get_messages(other_user_id=None, conversation_id=None, fetch_server=True)` | `other_user_id: str`, `conversation_id: str`, `fetch_server: bool` | **Queries live Firestore database**, retrieving full-fidelity messages, server IDs, reactions, sender info, and precise chronological timeline. |
-| `get_conversations()` | None | **Retrieves inbox conversations list** including peer UID, unread count, read status, latest message snippet, and last seen timestamp (`other_last_read_at`). |
-| `send_reaction(conversation_id, message_id, emoji, validate_receiver=True)` | `conversation_id: str`, `message_id: str`, `emoji: str` | **Sends emoji reaction to a specific friend's message** (`sendChatMessageReaction`). Supports single emojis and multi-emoji combos (`"❤️"`, `"🔥🥰"`, `"❤️❤️❤️❤️❤️"`). Prevents reacting to own messages. |
-| `remove_reaction(conversation_id, message_id)` | `conversation_id: str`, `message_id: str` | **Removes / unreacts your emoji reaction** from a message (`removeChatMessageReaction`). |
-| `delete_message(conversation_uid, message_uid, validate_ownership=True)` | `conversation_uid: str`, `message_uid: str` | **Recalls / unsends a message** (`deleteChatMessage`). Automatically validates ownership so you can only recall your own sent messages. |
-| `mark_as_read(conversation_uid=None, other_user_id=None, send_read_receipt=True)` | `conversation_uid: str`, `other_user_id: str`, `send_read_receipt: bool` | Marks conversation as read. Setting **`send_read_receipt=False`** enables Ghost / Incognito mode (reads messages without notifying the sender). |
-| `listen_realtime(other_user_id, callback)` | `other_user_id: str`, `callback: callable` | Connects directly to `wss://api.locketcamera.com/wss_v2/chat` to stream messages in real-time. |
-
----
-
-## 8. Exception hierarchy
-
-```
-LocketError (Base Exception)
-├── AuthenticationError     (Login failure, invalid token, client blocked)
-├── StorageUploadError       (Binary upload failures to Firebase Storage)
-└── LocketAPIError           (Server response errors with HTTP status code)
-```
-
-## 9. Packaging & publishing guide
-
-For developers looking to build and distribute the package:
-
-### 9.1. Prepare package
 ```bash
-npm login
-```
-
-### 9.2. Validate
-```bash
+npm test          # node --test tests/*.js
+npm run lint      # syntax-check index.js and lib/
 npm pack --dry-run
-```
-
-### 9.3. Release to npm
-```bash
-# Publish package to the official npm registry
 npm publish
 ```
 
----
-
-## Copyright & license
-
-Copyright © 2026 **Hmk8386**. All rights reserved.
-
-Distributed under the [PolyForm Noncommercial License 1.0.0](../LICENSE).
-
+`package.json` declares `exports`, TypeScript types (`index.d.ts`), keywords for npm search, and the PolyForm Noncommercial license. See [README.md](../README.md) for the disclaimer.
