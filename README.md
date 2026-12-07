@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcCitxG1JRtFkutGR892GfQr_oa23x2LyvDdva2lPapQ&s" width="80" height="82" alt="locket.js">
+  <img src="https://storage.hmkkk.qzz.io/file/1796632140328_images.jpg" width="80" height="82" alt="locket.js">
 </p>
 <p align="center"><strong>locket.js</strong></p>
 
@@ -26,7 +26,7 @@
 |:---|:---|
 | [README.md](https://github.com/hmk8386/locket.js/blob/main/README.md) | Overview, installation & quick start (you are here) |
 | [README_VI.md](https://github.com/hmk8386/locket.js/blob/main/README_VI.md) | This page in Vietnamese |
-| [Live docs site](https://hmk8386.github.io/locket.js/) | Search-friendly landing page with links to all docs |
+| [Live docs site](https://hmk8386.github.io/locket.js/) | Docsify-powered documentation with full-text search |
 | [docs/INTEGRATION.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md) · [VI](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION_VI.md) | Step-by-step integration guide |
 | [docs/FEATURES.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES.md) · [VI](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES_VI.md) | Full API catalog - every class, method and parameter |
 
@@ -330,7 +330,7 @@ locket.js/
 │       ├── moments.js    # Post/feed/reactions/comments/pagination
 │       ├── friends.js    # Friends, groups, requests, blocking
 │       └── chat.js       # Messages, reactions, real-time WebSocket
-├── docs/                 # Integration guide & full API catalog (EN/VI)
+├── docs/                 # Docsify site, integration guides & API catalog (EN/VI)
 └── tests/                # node:test unit tests
 ```
 

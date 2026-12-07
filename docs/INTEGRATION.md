@@ -1,4 +1,4 @@
-﻿# locket.js — Integration Guide (English)
+﻿# locket.js - Integration Guide (English)
 
 > **What is this file for?** Step-by-step examples for integrating the **Locket Camera API** into a Node.js app or bot with `locket.js`. For the full method catalog, see [FEATURES.md](FEATURES.md); for a quick overview, see [README.md](../README.md).
 

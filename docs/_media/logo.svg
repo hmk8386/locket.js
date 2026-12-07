@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-labelledby="title desc">
+  <title id="title">locket.js</title>
+  <desc id="desc">A pastel locket pendant with a camera lens at its centre.</desc>
+  <defs>
+    <linearGradient id="body" x1="18" y1="28" x2="102" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f3a9bd"/>
+      <stop offset="0.48" stop-color="#d9c0d8"/>
+      <stop offset="1" stop-color="#9cc9e9"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="48" y1="62" x2="78" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7fb6df"/>
+      <stop offset="1" stop-color="#c76a91"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="18" r="9" fill="none" stroke="#a52d5a" stroke-width="5"/>
+  <rect x="14" y="30" width="92" height="96" rx="30" fill="url(#body)"/>
+  <circle cx="60" cy="78" r="27" fill="#fff" opacity="0.94"/>
+  <circle cx="60" cy="78" r="16" fill="url(#lens)"/>
+  <circle cx="70" cy="68" r="4.5" fill="#fff" opacity="0.9"/>
+  <circle cx="32" cy="50" r="4" fill="#fff" opacity="0.55"/>
+</svg>

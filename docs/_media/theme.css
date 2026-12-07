@@ -1,0 +1,200 @@
+:root {
+  --theme-color: #a52d5a;
+  --color-text: #303b46;
+  --font-size: 16px;
+  --content-max-width: 74ch;
+
+  --cover-bg:
+    radial-gradient(ellipse at 50% 44%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(ellipse at 18% 82%, rgba(247, 190, 202, 0.85) 0%, rgba(247, 190, 202, 0) 55%),
+    radial-gradient(ellipse at 84% 15%, rgba(168, 210, 242, 0.9) 0%, rgba(168, 210, 242, 0) 58%),
+    radial-gradient(ellipse at 72% 88%, rgba(250, 226, 212, 0.7) 0%, rgba(250, 226, 212, 0) 52%),
+    linear-gradient(135deg, #f7e3e7 0%, #eef3f9 48%, #dfeef9 100%);
+  --cover-bg-overlay: linear-gradient(transparent, transparent);
+  --cover-color: #2c3e50;
+  --cover-title-color: #22313f;
+  --cover-title-font: 300 clamp(2.75rem, 6vw, 3.35rem) / 1.15 var(--font-family);
+
+  /* Darker syntax colours so code blocks meet WCAG AA on the light theme */
+  --codeblock-comment: #57606a;
+  --codeblock-function: #a12b46;
+  --codeblock-important: #a12b46;
+  --codeblock-keyword: #0550ae;
+  --codeblock-operator: #6b4a2f;
+  --codeblock-property: #8a5a00;
+  --codeblock-punctuation: #5f6b77;
+  --codeblock-selector: #3f6b1f;
+  --codeblock-tag: #8a004d;
+  --codeblock-variable: #9a5b00;
+}
+
+/* Official theme quote text is just under AA contrast */
+.markdown-section blockquote {
+  color: #5c6670;
+}
+
+/* Cover page */
+.cover-main > img {
+  width: 104px;
+  height: auto;
+  margin-bottom: 0.25rem;
+}
+
+.cover-main h1 small {
+  color: #66727f;
+  font-size: 0.9rem;
+}
+
+.cover-main blockquote {
+  color: #41505f;
+}
+
+.cover-main ul {
+  color: #41505f;
+  font-size: 0.95rem;
+}
+
+.cover-main .actions {
+  margin-top: 1.75rem;
+}
+
+.cover-main .actions .button {
+  padding: 0.7em 2rem;
+  font-size: 1rem;
+}
+
+.cover-main .actions .button + .button {
+  margin-left: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .cover-main > img {
+    width: 84px;
+  }
+
+  .cover-main blockquote {
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  .cover-main .actions .button {
+    display: block;
+    max-width: 12rem;
+    margin: 0.65rem auto;
+  }
+
+  .cover-main .actions .button + .button {
+    margin-left: auto;
+  }
+}
+
+/* Home is a standalone landing page: no documentation chrome while on #/ */
+body.is-home .sidebar,
+body.is-home .sidebar-toggle {
+  display: none;
+}
+
+body.is-home:has(.sidebar.show) main > .content {
+  left: 0;
+  right: 0;
+}
+
+/* Contact section shown below the cover on the home page */
+.home-contact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: 44rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 5rem 1.5rem;
+  text-align: center;
+}
+
+.home-contact__eyebrow {
+  margin: 0 0 0.85rem;
+  color: #66727f;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-contact h2 {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  color: #22313f;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 600;
+}
+
+.home-contact p {
+  color: #41505f;
+}
+
+.home-contact__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem 1.5rem;
+  margin: 1.75rem 0 2.5rem;
+}
+
+.home-contact__links a {
+  color: var(--theme-color);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(165, 45, 90, 0.35);
+  padding-bottom: 1px;
+}
+
+.home-contact__note {
+  max-width: 36rem;
+  margin: 0 auto;
+  color: #5c6670;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* Collapsible sidebar group indicator (official theme has none by default) */
+.sidebar-nav p.group-toggle {
+  position: relative;
+  padding-right: 1.4em;
+}
+
+.sidebar-nav p.group-toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0.2em;
+  width: 0.4em;
+  height: 0.4em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.55;
+  transform: translateY(-70%) rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+
+.sidebar-nav p.group-toggle[aria-expanded="true"]::after {
+  transform: translateY(-30%) rotate(45deg);
+}
+
+/* Keep keyboard focus visible without touching Docsify's layout */
+:focus-visible {
+  outline: 2px solid var(--theme-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,4 +1,4 @@
-﻿# locket.js — Hướng dẫn tích hợp (Tiếng Việt)
+﻿# locket.js - Hướng dẫn tích hợp (Tiếng Việt)
 
 > **File này dùng để làm gì?** Hướng dẫn từng bước để gọi **Locket Camera API** bằng `locket.js` trong ứng dụng hoặc bot Node.js. Tra cứu đầy đủ method xem [FEATURES_VI.md](FEATURES_VI.md); tổng quan xem [README_VI.md](../README_VI.md).
 
@@ -56,7 +56,7 @@ const { LocketClient } = require("locket.js");
 })().catch(console.error);
 ```
 
-Session (kèm profile thiết bị) được lưu thành JSON và tự đọc lại ở lần chạy sau — bạn chỉ đăng nhập một lần. Token tự làm mới ngầm; gọi `await client.session.refresh()` nếu muốn ép làm mới ngay.
+Session (kèm profile thiết bị) được lưu thành JSON và tự đọc lại ở lần chạy sau - bạn chỉ đăng nhập một lần. Token tự làm mới ngầm; gọi `await client.session.refresh()` nếu muốn ép làm mới ngay.
 
 ## 3. Giả lập thiết bị iOS
 

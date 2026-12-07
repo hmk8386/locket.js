@@ -27,7 +27,7 @@
 | **Tổng quan & cài đặt nhanh** | Đúng chỗ rồi - xem [Khởi đầu nhanh](#khởi-đầu-nhanh) |
 | **Hướng dẫn tích hợp từng bước** | [INTEGRATION_VI.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION_VI.md) (VI) · [INTEGRATION.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md) (EN) |
 | **Tra cứu toàn bộ class, method, tham số** | [FEATURES_VI.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES_VI.md) (VI) · [FEATURES.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES.md) (EN) |
-| **Trang giới thiệu dễ tìm trên Google** | [hmk8386.github.io/locket.js](https://hmk8386.github.io/locket.js/) |
+| **Trang tài liệu** | [hmk8386.github.io/locket.js](https://hmk8386.github.io/locket.js/) — tài liệu Docsify có tìm kiếm toàn văn |
 | **Đọc trang này bằng tiếng Anh** | [README.md](https://github.com/hmk8386/locket.js/blob/main/README.md) |
 
 ## Mục lục

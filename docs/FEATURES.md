@@ -1,4 +1,4 @@
-﻿# locket.js — Full API Catalog
+﻿# locket.js - Full API Catalog
 
 > **What is this file for?** This is the API reference: every class, method, parameter and return value in the current Node.js SDK (`0.0.x`). For a first run, read [README.md](../README.md); for step-by-step examples, read [INTEGRATION.md](INTEGRATION.md).
 

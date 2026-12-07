@@ -1,4 +1,4 @@
-﻿# locket.js — Danh mục API đầy đủ (Tiếng Việt)
+﻿# locket.js - Danh mục API đầy đủ (Tiếng Việt)
 
 > **File này dùng để làm gì?** Đây là tài liệu tham khảo API của SDK Node.js phiên bản `0.0.x`: toàn bộ class, method, tham số và giá trị trả về. Mới bắt đầu? Đọc [README_VI.md](../README_VI.md); cần ví dụ từng bước? Đọc [INTEGRATION_VI.md](INTEGRATION_VI.md).
 
