@@ -1,8 +1,13 @@
-﻿# locket.js — SDK Node.js không chính thức cho Locket Camera (Locket API)
+
+<p align="center">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcCitxG1JRtFkutGR892GfQr_oa23x2LyvDdva2lPapQ&s" width="80" height="82" alt="locket.js">
+</p>
+<p align="center"><strong>locket.js</strong></p>
+
 
 <p align="center">
   <b>Thư viện client Node.js không chính thức cho Locket Camera</b><br>
-  Gọi Locket API bằng JavaScript: đăng khoảnh khắc, nhắn tin, quản lý bạn bè — không cần thiết bị iOS.
+  Gọi Locket API bằng JavaScript: đăng khoảnh khắc, nhắn tin, quản lý bạn bè - không cần thiết bị iOS.
 </p>
 
 <p align="center">
@@ -19,7 +24,7 @@
 
 | Bạn muốn... | Đi đến |
 |:---|:---|
-| **Tổng quan & cài đặt nhanh** | Đúng chỗ rồi — xem [Khởi đầu nhanh](#khởi-đầu-nhanh) |
+| **Tổng quan & cài đặt nhanh** | Đúng chỗ rồi - xem [Khởi đầu nhanh](#khởi-đầu-nhanh) |
 | **Hướng dẫn tích hợp từng bước** | [INTEGRATION_VI.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION_VI.md) (VI) · [INTEGRATION.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md) (EN) |
 | **Tra cứu toàn bộ class, method, tham số** | [FEATURES_VI.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES_VI.md) (VI) · [FEATURES.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES.md) (EN) |
 | **Trang giới thiệu dễ tìm trên Google** | [hmk8386.github.io/locket.js](https://hmk8386.github.io/locket.js/) |
@@ -56,12 +61,12 @@ Nếu bạn tìm kiếm *"locket api"*, *"locket camera api nodejs"* hay *"locke
 
 ## Tính năng nổi bật
 
-- **Giả lập iOS thực tế** — định danh phần cứng iPhone (iPhone 13 Pro → iPhone 15 Pro Max), bundle ID `com.locket.Locket`, Firebase GMPID và payload analytics Protobuf.
-- **Tự làm mới token** — Firebase JWT `idToken` được gia hạn tự động trước khi hết hạn.
-- **Xử lý media thông minh** — ảnh chuyển sang `.webp` qua `sharp`, upload bằng giao thức Google Cloud Storage Resumable; video tự nén HEVC dưới 6 MB.
-- **Chat thời gian thực** — lắng nghe tin nhắn qua `wss://api.locketcamera.com/wss_v2/chat`, tự kết nối lại.
-- **158+ caption preset** — nhãn gradient `NoteType`, tự chọn icon và màu.
-- **Lỗi có kiểu rõ ràng** — `AuthenticationError`, `StorageUploadError`, `LocketAPIError`.
+- **Giả lập iOS thực tế** - định danh phần cứng iPhone (iPhone 13 Pro → iPhone 15 Pro Max), bundle ID `com.locket.Locket`, Firebase GMPID và payload analytics Protobuf.
+- **Tự làm mới token** - Firebase JWT `idToken` được gia hạn tự động trước khi hết hạn.
+- **Xử lý media thông minh** - ảnh chuyển sang `.webp` qua `sharp`, upload bằng giao thức Google Cloud Storage Resumable; video tự nén HEVC dưới 6 MB.
+- **Chat thời gian thực** - lắng nghe tin nhắn qua `wss://api.locketcamera.com/wss_v2/chat`, tự kết nối lại.
+- **158+ caption preset** - nhãn gradient `NoteType`, tự chọn icon và màu.
+- **Lỗi có kiểu rõ ràng** - `AuthenticationError`, `StorageUploadError`, `LocketAPIError`.
 
 ---
 
@@ -252,8 +257,7 @@ Thư viện giả lập client iPhone để gọi cùng backend với ứng dụ
 - **GitHub:** [github.com/hmk8386/locket.js](https://github.com/hmk8386/locket.js)
 - **Issues:** [github.com/hmk8386/locket.js/issues](https://github.com/hmk8386/locket.js/issues)
 - **Trang docs:** [hmk8386.github.io/locket.js](https://hmk8386.github.io/locket.js/)
-- [locketlam](https://github.com/leanhminh2104/locketlam) — bản Python gốc (được chủ dự án đồng ý để mình port sang Node.js).
-- [locket-api](https://github.com/jumpogpo/locket-api) — SDK TypeScript không chính thức khác cho cùng API.
+- [locketlam](https://github.com/leanhminh2104/locketlam) - bản Python gốc (được chủ dự án đồng ý để mình port sang Node.js).
 
 > Nếu locket.js hữu ích với bạn, hãy **star repo trên GitHub** để nhiều người tìm thấy hơn khi search "locket api" hoặc "locket.js". ⭐
 
