@@ -1,10 +1,10 @@
 ﻿# locket.js - Full API Catalog
 
-> **What is this file for?** This is the API reference: every class, method, parameter and return value in the current Node.js SDK (`0.0.x`). For a first run, read [README.md](../README.md); for step-by-step examples, read [INTEGRATION.md](INTEGRATION.md).
+> **What is this file for?** This is the API reference: every class, method, parameter and return value in the current Node.js SDK (`0.0.x`). For a first run, read [overview](overview.md); for step-by-step examples, read [INTEGRATION.md](INTEGRATION.md).
 
 | If you want to... | Go to |
 |:---|:---|
-| Introduction, install & quick start | [README.md](../README.md) (EN) · [README_VI.md](../README_VI.md) (VI) |
+| Introduction, install & quick start | [overview](overview.md) (EN) · [tổng quan](overview-vi.md) (VI) |
 | Step-by-step integration examples | [INTEGRATION.md](INTEGRATION.md) (EN) · [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) |
 | Vietnamese version of this catalog | [FEATURES_VI.md](FEATURES_VI.md) |
 
@@ -171,4 +171,4 @@ npm pack --dry-run
 npm publish
 ```
 
-`package.json` declares `exports`, TypeScript types (`index.d.ts`), keywords for npm search, and the PolyForm Noncommercial license. See [README.md](../README.md) for the disclaimer.
+`package.json` declares `exports`, TypeScript types (`index.d.ts`), keywords for npm search, and the PolyForm Noncommercial license. See [overview](overview.md) for the disclaimer.

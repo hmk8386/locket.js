@@ -11,14 +11,14 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#f7e3e7">
-    <link rel="canonical" href="https://hmk8386.github.io/locket.js/">
+    <link rel="canonical" href="https://locket.js.org/">
     <link rel="icon" href="_media/favicon.svg" type="image/svg+xml">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="locket.js">
     <meta property="og:title" content="locket.js - Unofficial Locket Camera SDK for Node.js">
     <meta property="og:description" content="A reverse-engineered Locket API client for Node.js. Post moments, manage friends and stream chat in pure JavaScript.">
-    <meta property="og:url" content="https://hmk8386.github.io/locket.js/">
+    <meta property="og:url" content="https://locket.js.org/">
     <meta property="og:locale" content="en_US">
     <meta property="og:image" content="https://opengraph.githubassets.com/1/hmk8386/locket.js">
     <meta name="twitter:card" content="summary_large_image">
@@ -40,7 +40,7 @@
         "name": "locket.js",
         "alternateName": ["locketjs", "locket.js SDK", "Locket Camera API Node.js"],
         "description": "Unofficial, reverse-engineered Node.js SDK for the Locket Camera backend. Automate moments, chat, friends and profiles from JavaScript.",
-        "url": "https://hmk8386.github.io/locket.js/",
+        "url": "https://locket.js.org/",
         "codeRepository": "https://github.com/hmk8386/locket.js",
         "downloadUrl": "https://www.npmjs.com/package/locket.js",
         "softwareVersion": "0.0.4",
@@ -74,7 +74,8 @@
         <ul>
           <li><a href="https://www.npmjs.com/package/locket.js">Install from npm</a></li>
           <li><a href="https://github.com/hmk8386/locket.js">Read the source on GitHub</a></li>
-          <li><a href="https://github.com/hmk8386/locket.js/blob/main/README.md">Open the README</a></li>
+          <li><a href="#/overview">Read the overview (EN)</a></li>
+          <li><a href="#/overview-vi">Read the overview (VI)</a></li>
         </ul>
       </main>
     </noscript>
@@ -84,7 +85,7 @@
         name: 'locket.js',
         nameLink: '#/',
         homepage: 'home.md',
-        coverpage: true,
+        coverpage: false,
         loadSidebar: true,
         subMaxLevel: 0,
         maxLevel: 3,
@@ -99,24 +100,70 @@
         skipLink: 'Skip to main content',
         plugins: [
           function (hook) {
-            hook.doneEach(function () {
-              var cover = document.querySelector('.cover-main');
-              if (cover && !cover.hasAttribute('role')) {
-                cover.setAttribute('role', 'main');
+            function legacyCopy(text) {
+              return new Promise(function (resolve, reject) {
+                var input = document.createElement('textarea');
+                input.value = text;
+                input.setAttribute('readonly', '');
+                input.style.position = 'fixed';
+                input.style.opacity = '0';
+                document.body.appendChild(input);
+                input.select();
+                var copied = document.execCommand('copy');
+                document.body.removeChild(input);
+                copied ? resolve() : reject();
+              });
+            }
+
+            function copyText(text) {
+              if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text).catch(function () {
+                  return legacyCopy(text);
+                });
               }
 
+              return legacyCopy(text);
+            }
+
+            document.addEventListener('click', function (event) {
+              var button = event.target.closest('.install-command__copy');
+              if (!button) return;
+
+              var text = button.getAttribute('data-clipboard-text') || '';
+              copyText(text).then(function () {
+                button.classList.add('is-copied');
+                button.setAttribute('aria-label', 'Copied!');
+                window.setTimeout(function () {
+                  button.classList.remove('is-copied');
+                  button.setAttribute('aria-label', 'Copy install command');
+                }, 1600);
+              }).catch(function () {});
+            });
+
+            var sidebarHeader = '<div class="docs-sidebar-head">' +
+              '<a class="docs-sidebar-brand" href="#/"><img src="_media/logo.svg" alt=""> locket.js</a>' +
+              '<div class="docs-sidebar-links">' +
+              '<a class="docs-sidebar-select" href="https://www.npmjs.com/package/locket.js" target="_blank" rel="noopener">locket.js</a>' +
+              '<a class="docs-sidebar-select" href="https://github.com/hmk8386/locket.js/releases" target="_blank" rel="noopener">v0.0.4</a>' +
+              '</div></div>';
+
+            hook.doneEach(function () {
               var sidebar = document.querySelector('#__sidebar');
-              if (sidebar && sidebar.getAttribute('role') === 'none') {
+              if (!sidebar) return;
+
+              if (sidebar.getAttribute('role') === 'none') {
                 sidebar.removeAttribute('role');
               }
-
-              var path = location.hash.replace(/^#/, '').split('?')[0];
-              document.body.classList.toggle('is-home', path === '' || path === '/');
+              if (!sidebar.querySelector('.docs-sidebar-head')) {
+                sidebar.insertAdjacentHTML('afterbegin', sidebarHeader);
+              }
             });
           }
         ],
         search: {
           paths: [
+            '/overview',
+            '/overview-vi',
             '/introduction',
             '/getting-started/requirements',
             '/getting-started/installation',
@@ -136,7 +183,11 @@
             '/api/types',
             '/api/errors',
             '/advanced',
-            '/troubleshooting'
+            '/troubleshooting',
+            '/INTEGRATION',
+            '/INTEGRATION_VI',
+            '/FEATURES',
+            '/FEATURES_VI'
           ],
           placeholder: 'Search',
           noData: 'No results found.',

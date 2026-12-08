@@ -1,3 +1,8 @@
+- Overview
+
+  - [Overview (EN)](overview.md)
+  - [Tổng quan (VI)](overview-vi.md)
+
 - Introduction
 
   - [Overview](/introduction)
@@ -35,3 +40,10 @@
 
   - [Advanced Usage](advanced.md)
   - [Troubleshooting](troubleshooting.md)
+
+- More
+
+  - [Integration Guide (EN)](INTEGRATION.md)
+  - [Hướng dẫn tích hợp (VI)](INTEGRATION_VI.md)
+  - [Full API Catalog (EN)](FEATURES.md)
+  - [Danh mục API (VI)](FEATURES_VI.md)

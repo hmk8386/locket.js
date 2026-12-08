@@ -1,22 +1,32 @@
 :root {
   --theme-color: #a52d5a;
-  --color-text: #303b46;
-  --font-size: 16px;
-  --content-max-width: 74ch;
+  --color-text: #334155;
+  --color-muted: #64748b;
+  --font-size: 15px;
+  --content-max-width: 1080px;
+  --content-margin-inline: 3rem;
 
-  --cover-bg:
-    radial-gradient(ellipse at 50% 44%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 62%),
-    radial-gradient(ellipse at 18% 82%, rgba(247, 190, 202, 0.85) 0%, rgba(247, 190, 202, 0) 55%),
-    radial-gradient(ellipse at 84% 15%, rgba(168, 210, 242, 0.9) 0%, rgba(168, 210, 242, 0) 58%),
-    radial-gradient(ellipse at 72% 88%, rgba(250, 226, 212, 0.7) 0%, rgba(250, 226, 212, 0) 52%),
-    linear-gradient(135deg, #f7e3e7 0%, #eef3f9 48%, #dfeef9 100%);
-  --cover-bg-overlay: linear-gradient(transparent, transparent);
-  --cover-color: #2c3e50;
-  --cover-title-color: #22313f;
-  --cover-title-font: 300 clamp(2.75rem, 6vw, 3.35rem) / 1.15 var(--font-family);
+  --sidebar-width: 272px;
+  --sidebar-bg: #f7f8fa;
+  --sidebar-border-color: #e6eaf0;
+  --sidebar-link-color: #475569;
+  --sidebar-link-color-active: #a52d5a;
+  --sidebar-group-title-color: #94a3b8;
+  --sidebar-name-margin: 0;
 
-  /* Darker syntax colours so code blocks meet WCAG AA on the light theme */
-  --codeblock-comment: #57606a;
+  --border-color: #e6eaf0;
+  --link-color: #a52d5a;
+  --link-underline-color: #e9b6c8;
+  --code-bg: #f1f3f5;
+  --codeblock-bg: #f6f8fa;
+
+  --cover-bg: none;
+  --cover-color: var(--color-text);
+  --cover-title-color: #1e293b;
+  --cover-title-font: 300 clamp(2.5rem, 6vw, 3.5rem) / 1.15 var(--font-family);
+
+  /* Syntax colours tuned for a light background */
+  --codeblock-comment: #64748b;
   --codeblock-function: #a12b46;
   --codeblock-important: #a12b46;
   --codeblock-keyword: #0550ae;
@@ -28,164 +38,588 @@
   --codeblock-variable: #9a5b00;
 }
 
-/* Official theme quote text is just under AA contrast */
-.markdown-section blockquote {
-  color: #5c6670;
+/* ---------- Global typography ---------- */
+html {
+  background: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 400;
 }
 
-/* Cover page */
-.cover-main > img {
-  width: 104px;
-  height: auto;
-  margin-bottom: 0.25rem;
+body {
+  background: #fff;
+  color: var(--color-text);
 }
 
-.cover-main h1 small {
-  color: #66727f;
-  font-size: 0.9rem;
+body:not(.ready) {
+  overflow: hidden;
 }
 
-.cover-main blockquote {
-  color: #41505f;
+a {
+  color: var(--link-color);
 }
 
-.cover-main ul {
-  color: #41505f;
-  font-size: 0.95rem;
+a:not(.button):hover {
+  color: #7c1f43;
 }
 
-.cover-main .actions {
-  margin-top: 1.75rem;
+strong {
+  color: #1e293b;
+  font-weight: 600;
 }
 
-.cover-main .actions .button {
-  padding: 0.7em 2rem;
-  font-size: 1rem;
+/* ---------- Sidebar ---------- */
+.sidebar {
+  padding-top: 0;
+  background: var(--sidebar-bg);
 }
 
-.cover-main .actions .button + .button {
-  margin-left: 0.75rem;
+.sidebar-nav {
+  padding-bottom: 2rem;
 }
 
-@media (max-width: 480px) {
-  .cover-main > img {
-    width: 84px;
-  }
-
-  .cover-main blockquote {
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
-
-  .cover-main .actions .button {
-    display: block;
-    max-width: 12rem;
-    margin: 0.65rem auto;
-  }
-
-  .cover-main .actions .button + .button {
-    margin-left: auto;
-  }
-}
-
-/* Home is a standalone landing page: no documentation chrome while on #/ */
-body.is-home .sidebar,
-body.is-home .sidebar-toggle {
+.sidebar .app-name {
   display: none;
 }
 
-body.is-home:has(.sidebar.show) main > .content {
-  left: 0;
-  right: 0;
+.docs-sidebar-head {
+  margin: 0 !important;
+  padding: 1.25rem 1.15rem 1rem;
+  border-bottom: 1px solid var(--sidebar-border-color);
 }
 
-/* Contact section shown below the cover on the home page */
-.home-contact {
+.docs-sidebar-brand {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  box-sizing: border-box;
-  max-width: 44rem;
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 5rem 1.5rem;
-  text-align: center;
+  align-items: center;
+  gap: 0.65rem;
+  color: #1e293b;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
 }
 
-.home-contact__eyebrow {
-  margin: 0 0 0.85rem;
-  color: #66727f;
-  font-size: 0.72rem;
+.docs-sidebar-brand img {
+  width: 28px;
+  height: 33px;
+}
+
+.docs-sidebar-brand:hover {
+  color: var(--theme-color);
+  text-decoration-color: transparent;
+}
+
+.docs-sidebar-links {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.docs-sidebar-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 0.6rem;
+  border: 1px solid #dfe4ea;
+  border-radius: 6px;
+  background: #fff;
+  color: #475569;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.docs-sidebar-select::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 0.3rem;
+  border-right: 1.5px solid #94a3b8;
+  border-bottom: 1.5px solid #94a3b8;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.docs-sidebar-select:hover {
+  border-color: var(--theme-color);
+  color: var(--theme-color);
+  text-decoration-color: transparent;
+}
+
+.sidebar-nav ul {
+  font-size: 0.875rem;
+}
+
+.sidebar-nav li {
+  margin-block: 0.1rem;
+}
+
+.sidebar-nav li a {
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  color: var(--sidebar-link-color);
+  font-size: 0.875rem;
+  text-decoration: none !important;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-nav li a:hover {
+  background: #eef1f5;
+  color: var(--theme-color);
+}
+
+.sidebar-nav .active > a,
+.sidebar-nav li:has(> a.active) {
+  background: #fbe7ee;
+  color: var(--theme-color);
   font-weight: 600;
-  letter-spacing: 0.12em;
+}
+
+.sidebar-nav p.group-toggle,
+.sidebar-nav .group-title {
+  margin: 0.5rem 20px 0.2rem;
+  padding: 0;
+  border: 0;
+  color: var(--sidebar-group-title-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-.home-contact h2 {
-  margin: 0 0 1rem;
+.sidebar-nav .group:is(ul > li) {
+  padding-top: 0.4rem;
+  border-top: 0;
+}
+
+.sidebar-nav .group + .group {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--sidebar-border-color);
+}
+
+.sidebar > .search {
+  margin: 1rem 20px 0.5rem;
+}
+
+.search input {
+  width: 100%;
+  height: 34px;
+  padding: 0 0.7rem 0 2.1rem;
+  border: 1px solid #dfe4ea;
+  border-radius: 6px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 0.6rem center / 15px 15px;
+  color: var(--color-text);
+  font-size: 0.85rem;
+}
+
+.search input::placeholder {
+  color: #94a3b8;
+}
+
+.search input:focus {
+  border-color: var(--theme-color);
+  outline: none;
+}
+
+.sidebar-nav .search-results {
+  margin-top: 0.5rem;
+}
+
+.search .results-panel a {
+  padding: 0.4rem 0.5rem;
+}
+
+.search .kbd-group kbd {
+  background: transparent;
+  border-color: #dfe4ea;
+  color: #94a3b8;
+  font-size: 0.65rem;
+}
+
+.docs-hero__note {
+  max-width: 44rem;
+  margin: 2.5rem auto 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ---------- Main content ---------- */
+.markdown-section {
+  margin: 0 auto;
+  padding: 2.5rem var(--content-margin-inline) 4rem;
+  color: var(--color-text);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.markdown-section > :first-child {
+  margin-top: 0;
+}
+
+.markdown-section h1,
+.markdown-section h2,
+.markdown-section h3,
+.markdown-section h4 {
+  margin: 2.25rem 0 0.75rem;
   padding: 0;
   border: 0;
-  color: #22313f;
-  font-size: clamp(1.6rem, 3vw, 2rem);
+  color: #1e293b;
+  letter-spacing: -0.02em;
+}
+
+.markdown-section h1 {
+  margin-top: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.markdown-section h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.markdown-section h3 {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.markdown-section p,
+.markdown-section li,
+.markdown-section blockquote {
+  color: #475569;
+}
+
+.markdown-section ul li::marker {
+  color: var(--theme-color);
+}
+
+.markdown-section blockquote {
+  border: 0;
+  border-left: 4px solid var(--theme-color);
+  border-radius: 0 6px 6px 0;
+  background: #fdf2f6;
+  padding: 0.75rem 1rem;
+}
+
+.markdown-section code {
+  color: #a12b46;
+}
+
+.markdown-section :not(pre) > code {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-size: 0.9em;
+}
+
+.markdown-section pre[data-lang] {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--codeblock-bg);
+}
+
+.markdown-section pre[data-lang] > code {
+  padding: 1rem 1.25rem !important;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.markdown-section pre[data-lang]::after {
+  top: 0.6rem;
+  right: 0.85rem;
+  color: #94a3b8;
+}
+
+.markdown-section table {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.markdown-section th,
+.markdown-section td {
+  padding: 0.55rem 0.8rem;
+  border-color: var(--border-color);
+}
+
+.markdown-section thead {
+  background: #f7f8fa;
   font-weight: 600;
 }
 
-.home-contact p {
-  color: #41505f;
+.markdown-section tr:nth-child(2n) {
+  background: #fbfcfd;
 }
 
-.home-contact__links {
+.markdown-section hr {
+  border-color: var(--border-color);
+}
+
+/* ---------- Landing page ---------- */
+.docs-hero {
+  padding: 2rem 0 1.5rem;
+  text-align: center;
+}
+
+.docs-hero__logo {
+  width: 112px;
+  height: auto;
+}
+
+.docs-hero h1 {
+  margin: 0.5rem 0 0.35rem !important;
+  font-size: clamp(2.5rem, 6vw, 3.5rem) !important;
+  font-weight: 300 !important;
+  letter-spacing: -0.04em !important;
+}
+
+.docs-hero h1 small {
+  margin-left: 0.4rem;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.docs-hero__tagline {
+  margin: 0 auto;
+  max-width: 42rem;
+  color: #475569;
+  font-size: 1.05rem;
+}
+
+.docs-badges {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.65rem 1.5rem;
-  margin: 1.75rem 0 2.5rem;
+  gap: 0.4rem;
+  margin: 1.25rem 0 0.5rem;
 }
 
-.home-contact__links a {
+.docs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background: #eef1f5;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.docs-badge strong {
+  color: #fff;
+  font-weight: 700;
+}
+
+.docs-badge--npm strong {
+  background: #cb3837;
+  padding: 0 0.3rem;
+  border-radius: 3px;
+}
+
+.docs-badge--version strong {
+  background: #2f7a4f;
+  padding: 0 0.3rem;
+  border-radius: 3px;
+}
+
+.docs-badge--license strong {
+  background: var(--theme-color);
+  padding: 0 0.3rem;
+  border-radius: 3px;
+}
+
+.docs-hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+}
+
+.docs-hero__links a {
+  display: inline-block;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--theme-color);
+  border-radius: 999px;
   color: var(--theme-color);
+  font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px solid rgba(165, 45, 90, 0.35);
-  padding-bottom: 1px;
 }
 
-.home-contact__note {
-  max-width: 36rem;
-  margin: 0 auto;
-  color: #5c6670;
-  font-size: 0.85rem;
-  line-height: 1.6;
+.docs-hero__links a.primary {
+  background: var(--theme-color);
+  color: #fff;
 }
 
-/* Collapsible sidebar group indicator (official theme has none by default) */
-.sidebar-nav p.group-toggle {
-  position: relative;
-  padding-right: 1.4em;
+.docs-hero__links a:hover {
+  background: #fbe7ee;
+  color: var(--theme-color);
 }
 
-.sidebar-nav p.group-toggle::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 0.2em;
-  width: 0.4em;
-  height: 0.4em;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  opacity: 0.55;
-  transform: translateY(-70%) rotate(-45deg);
-  transition: transform 0.2s ease;
+.docs-hero__links a.primary:hover {
+  background: #7c1f43;
+  color: #fff;
 }
 
-.sidebar-nav p.group-toggle[aria-expanded="true"]::after {
-  transform: translateY(-30%) rotate(45deg);
+.docs-lead {
+  margin: 2rem auto;
+  max-width: 46rem;
+  color: #475569;
 }
 
-/* Keep keyboard focus visible without touching Docsify's layout */
+.docs-lead strong {
+  color: #1e293b;
+}
+
+.docs-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.docs-card {
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: #fff;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.docs-card:hover {
+  border-color: var(--theme-color);
+  box-shadow: 0 6px 18px rgba(165, 45, 90, 0.08);
+}
+
+.docs-card h3 {
+  margin: 0 0 0.35rem !important;
+  color: var(--theme-color);
+  font-size: 1rem;
+}
+
+.docs-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+/* Install command box with copy button */
+.install-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0.7rem 0.8rem 0.7rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--codeblock-bg);
+  font-family: var(--font-family-mono);
+  font-size: 0.9rem;
+}
+
+.docs-hero .install-command {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.install-command code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #334155;
+  font-family: inherit;
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+.install-command__prompt {
+  color: var(--theme-color);
+  font-weight: 700;
+}
+
+.install-command__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.install-command__copy:hover {
+  background: #fbe7ee;
+  color: var(--theme-color);
+}
+
+.install-command__copy .install-command__icon-check,
+.install-command__copy.is-copied .install-command__icon-copy {
+  display: none;
+}
+
+.install-command__copy.is-copied .install-command__icon-check {
+  display: block;
+  color: #2f7a4f;
+}
+
+/* The sidebar is permanent on desktop; the toggle is only needed on small screens */
+@media (min-width: 641px) {
+  .sidebar-toggle {
+    display: none;
+  }
+}
+
+/* ---------- Focus and motion ---------- */
 :focus-visible {
   outline: 2px solid var(--theme-color);
   outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  :root {
+    --content-margin-inline: 1.5rem;
+  }
+
+  .markdown-section {
+    padding-top: 2rem;
+  }
+
+  .docs-hero {
+    padding-top: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .docs-hero__logo {
+    width: 84px;
+  }
+
+  .docs-hero__tagline {
+    font-size: 0.95rem;
+  }
+
+  .docs-badge {
+    font-size: 0.65rem;
+  }
+
+  .install-command {
+    gap: 0.5rem;
+    padding-left: 0.7rem;
+    font-size: 0.8rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -194,7 +628,6 @@ body.is-home:has(.sidebar.show) main > .content {
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

@@ -1,6 +1,6 @@
 ﻿# locket.js - Hướng dẫn tích hợp (Tiếng Việt)
 
-> **File này dùng để làm gì?** Hướng dẫn từng bước để gọi **Locket Camera API** bằng `locket.js` trong ứng dụng hoặc bot Node.js. Tra cứu đầy đủ method xem [FEATURES_VI.md](FEATURES_VI.md); tổng quan xem [README_VI.md](../README_VI.md).
+> **File này dùng để làm gì?** Hướng dẫn từng bước để gọi **Locket Camera API** bằng `locket.js` trong ứng dụng hoặc bot Node.js. Tra cứu đầy đủ method xem [FEATURES_VI.md](FEATURES_VI.md); tổng quan xem [tổng quan](overview-vi.md).
 
 | Tài liệu | Ngôn ngữ | Vai trò |
 |:---|:---|:---|
@@ -184,7 +184,7 @@ try {
 ## 10. Bước tiếp theo
 
 - Xem [danh mục API đầy đủ](FEATURES_VI.md) · [English](FEATURES.md).
-- Xem [khởi đầu nhanh](../README_VI.md#khởi-đầu-nhanh) trong README.
+- Xem [khởi đầu nhanh](overview-vi.md#khởi-đầu-nhanh) trong README.
 - Báo lỗi / yêu cầu tính năng tại [GitHub Issues](https://github.com/hmk8386/locket.js/issues).
 
 > locket.js là dự án dịch ngược không chính thức, **không** liên kết với Locket Camera, Inc. Hãy sử dụng có trách nhiệm và tuân thủ điều khoản của nền tảng.

@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcCitxG1JRtFkutGR892GfQr_oa23x2LyvDdva2lPapQ&s" width="80" height="82" alt="locket.js">
+  <img src="https://locket.js.org/_media/logo.svg" width="80" height="82" alt="locket.js">
 </p>
 <p align="center"><strong>locket.js</strong></p>
 
@@ -15,7 +15,7 @@
   <a href="https://www.npmjs.com/package/locket.js"><img src="https://img.shields.io/node/v/locket.js.svg?style=flat-square" alt="Node Version"></a>
   <a href="https://github.com/hmk8386/locket.js/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-PolyForm--Noncommercial--1.0.0-blue.svg?style=flat-square" alt="License PolyForm Noncommercial 1.0.0"></a>
   <a href="https://github.com/hmk8386/locket.js/stargazers"><img src="https://img.shields.io/github/stars/hmk8386/locket.js.svg?style=flat-square" alt="GitHub stars"></a>
-  <a href="https://github.com/hmk8386/locket.js/blob/main/README.md"><img src="https://img.shields.io/badge/Language-English-blue.svg?style=flat-square" alt="English Docs"></a>
+  <a href="https://locket.js.org/#/overview"><img src="https://img.shields.io/badge/Language-English-blue.svg?style=flat-square" alt="English Docs"></a>
 </p>
 
 ---
@@ -25,10 +25,10 @@
 | Bạn muốn... | Đi đến |
 |:---|:---|
 | **Tổng quan & cài đặt nhanh** | Đúng chỗ rồi - xem [Khởi đầu nhanh](#khởi-đầu-nhanh) |
-| **Hướng dẫn tích hợp từng bước** | [INTEGRATION_VI.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION_VI.md) (VI) · [INTEGRATION.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md) (EN) |
-| **Tra cứu toàn bộ class, method, tham số** | [FEATURES_VI.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES_VI.md) (VI) · [FEATURES.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES.md) (EN) |
-| **Trang tài liệu** | [hmk8386.github.io/locket.js](https://hmk8386.github.io/locket.js/) — tài liệu Docsify có tìm kiếm toàn văn |
-| **Đọc trang này bằng tiếng Anh** | [README.md](https://github.com/hmk8386/locket.js/blob/main/README.md) |
+| **Hướng dẫn tích hợp từng bước** | [INTEGRATION_VI.md](https://locket.js.org/#/INTEGRATION_VI) (VI) · [INTEGRATION.md](https://locket.js.org/#/INTEGRATION) (EN) |
+| **Tra cứu toàn bộ class, method, tham số** | [FEATURES_VI.md](https://locket.js.org/#/FEATURES_VI) (VI) · [FEATURES.md](https://locket.js.org/#/FEATURES) (EN) |
+| **Trang tài liệu** | [locket.js.org](https://locket.js.org/) — tài liệu có tìm kiếm toàn văn |
+| **Đọc trang này bằng tiếng Anh** | [README.md](https://locket.js.org/#/overview) |
 
 ## Mục lục
 
@@ -243,7 +243,7 @@ Locket Camera không công bố API công khai cho bên thứ ba. Thư viện n�
 
 ### Dùng Locket API trong Node.js thế nào?
 
-`npm install locket.js`, khởi tạo `LocketClient`, đăng nhập một lần rồi gọi các module `client.user`, `client.moments`, `client.friends`, `client.chat`. Xem [khởi đầu nhanh](#khởi-đầu-nhanh) và [hướng dẫn tích hợp](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION_VI.md).
+`npm install locket.js`, khởi tạo `LocketClient`, đăng nhập một lần rồi gọi các module `client.user`, `client.moments`, `client.friends`, `client.chat`. Xem [khởi đầu nhanh](#khởi-đầu-nhanh) và [hướng dẫn tích hợp](https://locket.js.org/#/INTEGRATION_VI).
 
 ### Có an toàn không?
 
@@ -256,7 +256,7 @@ Thư viện giả lập client iPhone để gọi cùng backend với ứng dụ
 - **npm:** [npmjs.com/package/locket.js](https://www.npmjs.com/package/locket.js)
 - **GitHub:** [github.com/hmk8386/locket.js](https://github.com/hmk8386/locket.js)
 - **Issues:** [github.com/hmk8386/locket.js/issues](https://github.com/hmk8386/locket.js/issues)
-- **Trang docs:** [hmk8386.github.io/locket.js](https://hmk8386.github.io/locket.js/)
+- **Trang docs:** [locket.js.org](https://locket.js.org/)
 - [locketlam](https://github.com/leanhminh2104/locketlam) - bản Python gốc (được chủ dự án đồng ý để mình port sang Node.js).
 
 > Nếu locket.js hữu ích với bạn, hãy **star repo trên GitHub** để nhiều người tìm thấy hơn khi search "locket api" hoặc "locket.js". ⭐

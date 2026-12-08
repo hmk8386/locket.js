@@ -1,10 +1,10 @@
 ﻿# locket.js - Danh mục API đầy đủ (Tiếng Việt)
 
-> **File này dùng để làm gì?** Đây là tài liệu tham khảo API của SDK Node.js phiên bản `0.0.x`: toàn bộ class, method, tham số và giá trị trả về. Mới bắt đầu? Đọc [README_VI.md](../README_VI.md); cần ví dụ từng bước? Đọc [INTEGRATION_VI.md](INTEGRATION_VI.md).
+> **File này dùng để làm gì?** Đây là tài liệu tham khảo API của SDK Node.js phiên bản `0.0.x`: toàn bộ class, method, tham số và giá trị trả về. Mới bắt đầu? Đọc [tổng quan](overview-vi.md); cần ví dụ từng bước? Đọc [INTEGRATION_VI.md](INTEGRATION_VI.md).
 
 | Nếu bạn muốn... | Đi đến |
 |:---|:---|
-| Tổng quan, cài đặt & khởi đầu nhanh | [README_VI.md](../README_VI.md) (VI) · [README.md](../README.md) (EN) |
+| Tổng quan, cài đặt & khởi đầu nhanh | [tổng quan](overview-vi.md) (VI) · [overview](overview.md) (EN) |
 | Hướng dẫn tích hợp từng bước | [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) · [INTEGRATION.md](INTEGRATION.md) (EN) |
 | Bản tiếng Anh của danh mục này | [FEATURES.md](FEATURES.md) |
 
@@ -171,4 +171,4 @@ npm pack --dry-run
 npm publish
 ```
 
-`package.json` khai báo `exports`, kiểu TypeScript (`index.d.ts`), từ khóa cho npm search và giấy phép PolyForm Noncommercial. Xem [README_VI.md](../README_VI.md) để đọc tuyên bố miễn trừ.
+`package.json` khai báo `exports`, kiểu TypeScript (`index.d.ts`), từ khóa cho npm search và giấy phép PolyForm Noncommercial. Xem [tổng quan](overview-vi.md) để đọc tuyên bố miễn trừ.

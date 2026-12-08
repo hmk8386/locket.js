@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="https://storage.hmkkk.qzz.io/file/1796632140328_images.jpg" width="80" height="82" alt="locket.js">
+  <img src="https://locket.js.org/_media/logo.svg" width="80" height="82" alt="locket.js">
 </p>
 <p align="center"><strong>locket.js</strong></p>
 
@@ -15,7 +15,7 @@
   <a href="https://www.npmjs.com/package/locket.js"><img src="https://img.shields.io/node/v/locket.js.svg?style=flat-square" alt="Node Version"></a>
   <a href="https://github.com/hmk8386/locket.js/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-PolyForm--Noncommercial--1.0.0-blue.svg?style=flat-square" alt="License: PolyForm Noncommercial 1.0.0"></a>
   <a href="https://www.npmjs.com/package/locket.js"><img src="https://img.shields.io/npm/dm/locket.js.svg?style=flat-square" alt="Downloads"></a>
-  <a href="https://github.com/hmk8386/locket.js/blob/main/README_VI.md"><img src="https://img.shields.io/badge/Language-Vietnamese-red.svg?style=flat-square" alt="Vietnamese Docs"></a>
+  <a href="https://locket.js.org/#/overview-vi"><img src="https://img.shields.io/badge/Language-Vietnamese-red.svg?style=flat-square" alt="Vietnamese Docs"></a>
 </p>
 
 ---
@@ -24,11 +24,11 @@
 
 | Document | Description |
 |:---|:---|
-| [README.md](https://github.com/hmk8386/locket.js/blob/main/README.md) | Overview, installation & quick start (you are here) |
-| [README_VI.md](https://github.com/hmk8386/locket.js/blob/main/README_VI.md) | This page in Vietnamese |
-| [Live docs site](https://hmk8386.github.io/locket.js/) | Docsify-powered documentation with full-text search |
-| [docs/INTEGRATION.md](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md) · [VI](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION_VI.md) | Step-by-step integration guide |
-| [docs/FEATURES.md](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES.md) · [VI](https://github.com/hmk8386/locket.js/blob/main/docs/FEATURES_VI.md) | Full API catalog - every class, method and parameter |
+| [Overview](https://locket.js.org/#/overview) | Overview, installation & quick start (you are here) |
+| [Tổng quan](https://locket.js.org/#/overview-vi) | This page in Vietnamese |
+| [Live docs site](https://locket.js.org/) | Documentation with full-text search |
+| [Integration Guide](https://locket.js.org/#/INTEGRATION) · [VI](https://locket.js.org/#/INTEGRATION_VI) | Step-by-step integration guide |
+| [Full API Catalog](https://locket.js.org/#/FEATURES) · [VI](https://locket.js.org/#/FEATURES_VI) | Full API catalog - every class, method and parameter |
 
 ## Table of contents
 
@@ -359,7 +359,7 @@ Special thanks to [@huuhieu17](https://github.com/huuhieu17) for paginated `getM
 - **Source code:** [github.com/hmk8386/locket.js](https://github.com/hmk8386/locket.js)
 - **Issues & feature requests:** [github.com/hmk8386/locket.js/issues](https://github.com/hmk8386/locket.js/issues)
 - **Security policy:** [SECURITY.md](https://github.com/hmk8386/locket.js/blob/main/SECURITY.md)
-- **Live docs:** [hmk8386.github.io/locket.js](https://hmk8386.github.io/locket.js/)
+- **Live docs:** [locket.js.org](https://locket.js.org/)
 
 ### Related Locket projects
 
@@ -377,7 +377,7 @@ Locket Camera does not document a public API for third-party developers. This pr
 
 ### How do I use the Locket API from Node.js?
 
-Install with `npm install locket.js`, create a `LocketClient`, log in once, and call the feature modules (`client.user`, `client.moments`, `client.friends`, `client.chat`). See the [quick start](#quick-start) above and the [step-by-step integration guide](https://github.com/hmk8386/locket.js/blob/main/docs/INTEGRATION.md).
+Install with `npm install locket.js`, create a `LocketClient`, log in once, and call the feature modules (`client.user`, `client.moments`, `client.friends`, `client.chat`). See the [quick start](#quick-start) above and the [step-by-step integration guide](https://locket.js.org/#/INTEGRATION).
 
 ### Which Node.js versions are supported?
 
