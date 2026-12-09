@@ -1,6 +1,6 @@
 {
   "name": "locket.js",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Unofficial Locket Camera API SDK for Node.js - post moments, chat & manage friends programmatically",
   "main": "index.js",
   "types": "index.d.ts",
