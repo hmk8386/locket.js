@@ -33,9 +33,13 @@ You must ensure that anyone who gets a copy of any part of
 the software from you also gets a copy of these terms or the
 URL for them above, as well as copies of any plain-text lines
 beginning with `Required Notice:` that the licensor provided
-with the software.  For example:
+with the software.  The licensor's Required Notices for this
+software are:
 
-> Required Notice: Copyright Hmk8386 (https://github.com/hmk8386)
+> Required Notice: Copyright © 2026 Hmk8386.
+> Required Notice: Original project: locket.js (https://github.com/hmk8386/locket.js)
+> Required Notice: Forks, copies, and modified versions must retain these notices and credit Hmk8386 as the original author of locket.js.
+> Required Notice: Forks, copies, and modified versions must state that they are modified from locket.js.
 
 ## Changes and New Works License
 

@@ -47,3 +47,4 @@
   - [Hướng dẫn tích hợp (VI)](INTEGRATION_VI.md)
   - [Full API Catalog (EN)](FEATURES.md)
   - [Danh mục API (VI)](FEATURES_VI.md)
+  - [Terms of Use (EN/VI)](https://github.com/hmk8386/locket.js/blob/main/TERMS_OF_USE.md)

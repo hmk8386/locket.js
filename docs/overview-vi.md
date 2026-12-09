@@ -46,6 +46,7 @@
 - [Câu hỏi thường gặp](#câu-hỏi-thường-gặp)
 - [Liên kết & dự án liên quan](#liên-kết--dự-án-liên-quan)
 - [Bản quyền & miễn trừ](#bản-quyền--miễn-trừ)
+- [Điều khoản sử dụng](#điều-khoản-sử-dụng)
 
 ---
 
@@ -265,6 +266,10 @@ Thư viện giả lập client iPhone để gọi cùng backend với ứng dụ
 
 ## Bản quyền & miễn trừ
 
-Bản quyền © 2026 **Hmk8386**. Phát hành theo [PolyForm Noncommercial License 1.0.0](https://github.com/hmk8386/locket.js/blob/main/LICENSE).
+Bản quyền © 2026 **Hmk8386**. Phát hành theo [PolyForm Noncommercial License 1.0.0](https://github.com/hmk8386/locket.js/blob/main/LICENSE). Các bản fork, bản sao và bản đã sửa đổi phải giữ lại các dòng `Required Notice` của LICENSE, ghi công Hmk8386 là tác giả gốc của locket.js, dẫn link tới dự án gốc, và nêu rõ đây là bản sửa đổi từ locket.js.
 
 Thư viện là dự án mã nguồn mở dịch ngược phục vụ mục đích học tập và tương tác; **không** thuộc quyền sở hữu, liên kết hoặc được bảo trợ bởi Locket Camera, Inc. API riêng có thể thay đổi hoặc ngừng hoạt động bất kỳ lúc nào. Sử dụng có trách nhiệm và tuân thủ điều khoản dịch vụ của bên thứ ba.
+
+## Điều khoản sử dụng
+
+Khi sử dụng package này, bạn đồng ý với [Điều khoản sử dụng](https://github.com/hmk8386/locket.js/blob/main/TERMS_OF_USE.md) (EN/VI), bên cạnh [LICENSE](https://github.com/hmk8386/locket.js/blob/main/LICENSE). Cụ thể: chỉ dùng tài khoản được ủy quyền của chính bạn, giữ bí mật tệp phiên/token, và chấp nhận rằng không client không chính thức nào đảm bảo được tài khoản sẽ không bị gắn cờ hay khóa.

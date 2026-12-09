@@ -53,6 +53,7 @@
 - [Star the project](#star-the-project)
 - [License](#license)
 - [Disclaimer](#disclaimer)
+- [Terms of Use](#terms-of-use)
 
 ---
 
@@ -393,8 +394,12 @@ If `locket.js` helped you, please **star the [GitHub repository](https://github.
 
 ## License
 
-Copyright © 2026 **Hmk8386**. Distributed under the [PolyForm Noncommercial License 1.0.0](https://github.com/hmk8386/locket.js/blob/main/LICENSE).
+Copyright © 2026 **Hmk8386**. Distributed under the [PolyForm Noncommercial License 1.0.0](https://github.com/hmk8386/locket.js/blob/main/LICENSE). Forks, copies, and modified versions must retain the license's `Required Notice` lines, credit Hmk8386 as the original author of locket.js, link to the original project, and state that they are modified from locket.js.
 
 ## Disclaimer
 
 This library is an unofficial, reverse-engineered project created for educational and interoperability purposes. It is **not** endorsed by, associated with, or affiliated with Locket Camera, Inc. The private API surface it relies on may change or break at any time without notice. Use responsibly and respect Locket Camera's terms of service and community guidelines.
+
+## Terms of Use
+
+By using this package you agree to the [Terms of Use](https://github.com/hmk8386/locket.js/blob/main/TERMS_OF_USE.md) (EN/VI), in addition to the [LICENSE](https://github.com/hmk8386/locket.js/blob/main/LICENSE). In particular: use only your own authorized account, keep your session file/tokens secret, and accept that no unofficial client can guarantee your account will not be flagged or banned.

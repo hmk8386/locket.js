@@ -18,7 +18,8 @@
     "lib/",
     "caption_presets.json",
     "docs/",
-    "SECURITY.md"
+    "SECURITY.md",
+    "TERMS_OF_USE.md"
   ],
   "scripts": {
     "test": "node --test tests/*.js",
