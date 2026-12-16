@@ -39,6 +39,7 @@ Thrown when login, token refresh or authentication state fails.
 | No refresh token available | `No refresh token available to renew session!` |
 | Refresh request fails | `Token refresh failed: ...` |
 | A request runs without authentication | `Not authenticated! Please call login() first.` |
+| `getMoments()` without a signed-in user | `Not authenticated` |
 
 ### `LocketAPIError`
 
@@ -83,6 +84,7 @@ Some methods throw a regular `Error` rather than a custom class:
 | `chat.sendReaction()` | Local cache identifies the target as your own message |
 | `chat.listenRealtime()` | The `ws` package cannot be loaded |
 | `friends.sendRequestByUsername()` | Username cannot be resolved to a UID |
+| `moments.optimizeVideo()` | FFmpeg binary cannot be spawned (neither `imageio-ffmpeg` nor an `ffmpeg` on `PATH`) |
 | `user.uploadAvatar()` | Avatar upload returns a non-200 status |
 
 Check both custom classes and `Error` in defensive code.

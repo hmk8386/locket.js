@@ -30,7 +30,7 @@
 npm install locket.js
 ```
 
-Requires **Node.js >= 18**. `sharp` processes images; `ws` is only needed for real-time chat.
+Requires **Node.js >= 18**. `sharp` and `ws` ship as package dependencies (`sharp` converts images to WebP, falling back to the original bytes if it cannot be loaded; `ws` is used only for real-time chat). Video compression and thumbnail extraction additionally need FFmpeg.
 
 From source:
 
@@ -60,7 +60,7 @@ The session (including the device profile) is persisted as JSON and reloaded on 
 
 ## 3. Device emulation
 
-By default the client emulates a random modern iPhone (iPhone 13 Pro → iPhone 15 Pro). Provide a `DeviceProfile` when you need full control:
+By default the client emulates a random modern iPhone (iPhone 13 → iPhone 15 Pro). Provide a `DeviceProfile` when you need full control:
 
 ```js
 const { LocketClient, DeviceProfile } = require("locket.js");
@@ -113,7 +113,7 @@ await client.moments.post({
 });
 ```
 
-Video is compressed to HEVC (H.265) under 6 MB while keeping the original resolution.
+Videos at or above 6 MiB are compressed with FFmpeg to a ~5.65 MB target — HEVC (H.265) when the FFmpeg build exposes `libx265` (resolution is preserved by default), otherwise H.264. FFmpeg (a system binary or the `imageio-ffmpeg` package) is required.
 
 ## 6. Feed & interactions
 

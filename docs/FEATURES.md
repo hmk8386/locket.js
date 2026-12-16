@@ -8,7 +8,7 @@
 | Step-by-step integration examples | [INTEGRATION.md](INTEGRATION.md) (EN) · [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) |
 | Vietnamese version of this catalog | [FEATURES_VI.md](FEATURES_VI.md) |
 
-> **Version:** 0.0.4 · **Package:** [locket.js on npm](https://www.npmjs.com/package/locket.js) · **License:** PolyForm-Noncommercial-1.0.0
+> **Version:** 0.0.5 · **Package:** [locket.js on npm](https://www.npmjs.com/package/locket.js) · **License:** PolyForm-Noncommercial-1.0.0
 
 ---
 
@@ -38,7 +38,7 @@ locket.js/
 │   ├── .moments  -> MomentsModule  (media, feed, reactions)
 │   ├── .friends  -> FriendsModule  (friends, groups, blocking)
 │   └── .chat     -> ChatModule     (messages & WebSocket)
-└── index.js exports all of the above, NoteType and ReactionEmoji
+└── index.js exports the client, session/device classes, the four modules, NoteType, ReactionEmoji and the error classes
 ```
 
 All module methods are `async` unless marked otherwise. The client is CommonJS: `const { LocketClient } = require("locket.js");`
@@ -47,10 +47,10 @@ All module methods are `async` unless marked otherwise. The client is CommonJS: 
 
 | Member | Signature | Description |
 |:---|:---|:---|
-| constructor | `new LocketClient({ sessionPath, device })` | Creates the client; loads a saved session from `sessionPath` when present. |
+| constructor | `new LocketClient({ sessionPath, device, autoEmulate, ...deviceOptions })` | Creates the client; loads a saved session from `sessionPath` when present. Individual device fields (e.g. `modelName`, `hardwareModel`) are forwarded to `DeviceProfile`. |
 | `login` | `await client.login(email, password)` | Authenticates with Firebase and persists the session. |
-| `isAuthenticated` | `client.isAuthenticated()` | Returns `true` when a usable session exists. |
-| `setDevice` | `client.setDevice(options)` | Replaces the device profile; accepts a `DeviceProfile` or plain options. |
+| `isAuthenticated` | `client.isAuthenticated()` | Returns `true` when both `session.uid` and `session.idToken` are present (expiry is not checked). |
+| `setDevice` | `client.setDevice(options)` | Updates the device profile in place from a plain options object (not a `DeviceProfile` instance) and saves the session. `{ autoEmulate: true }` re-enables presets; `{ autoEmulate: false, ...fields }` switches to custom values. |
 | `postApi` | `await client.postApi(endpoint, payload, options)` | Low-level POST to a Locket backend endpoint (escapes when a module has no wrapper). |
 
 ## 3. `DeviceProfile`
@@ -77,12 +77,15 @@ const client = new LocketClient({ sessionPath: "session.json", device });
 | `bundleId` | string | Defaults to `com.locket.Locket`. |
 | `appVersion` / `buildNumber` | string | Locket client version metadata. |
 | `modelInfo` | object | `{ name, model, hw, ios }`. |
+| `customUserAgent` / `customAnalytics` | any | Overrides used only in custom mode (`autoEmulate: false`). |
+| `appcheckToken` / `instanceIdToken` | string \| null | Optional `X-Firebase-AppCheck` / `Firebase-Instance-Id-Token` header values. |
 | `userAgent` | getter | iOS-formatted User-Agent. |
 | `analyticsData` | getter | Protobuf experiment flags and client metadata. |
 | `defaultHeaders` | getter | Headers including `x-ios-bundle-identifier`. |
 | `setCustomDevice(options)` | method | Switch to custom hardware values. |
 | `enableAutoEmulation()` | method | Switch back to automatic presets. |
 | `toDict()` | method | Serialize for session storage. |
+| `DeviceProfile.fromDict(data)` | static | Restore a profile from the `toDict()` shape; falsy input returns a default profile. |
 
 Built-in presets: iPhone 13 Pro, iPhone 13, iPhone 14 Pro, iPhone 14 Pro Max, iPhone 15 Pro.
 
@@ -120,15 +123,21 @@ Built-in presets: iPhone 13 Pro, iPhone 13, iPhone 14 Pro, iPhone 14 Pro Max, iP
 | `getAllMyMoments(options)` | All of your own moments. |
 | `getSharedMomentsByUsername(username, limit)` | A friend's latest shared moments. |
 | `getSharedMomentsByUser(userUid, limit)` | Same, by UID. |
-| `getViews(momentUid)` | View count and viewers. |
-| `react(momentUid, reaction)` | Add an emoji reaction. |
-| `comment(momentUid, receiverUid, text)` | Comment (delivered as a chat message). |
+| `getViews(momentUid)` | View count and viewers, with Firestore `reactions` appended. |
+| `react(momentUid, reaction = "❤️", fromMemory = false)` | Add an emoji reaction. |
+| `comment(momentUid, receiverUid, text, fromMemory = false)` | Comment (delivered as a chat message). |
 | `markAsViewed(momentUid)` | Mark a moment as viewed. |
 | `delete(momentUid)` | Delete one of your moments. |
 | `getFilters()` | Available camera filters. |
-| `getRollcallPosts(weekOfYear, year)` | Rollcall banner posts. |
+| `getRollcallPosts(weekOfYear?, year?, source = "banner")` | Rollcall banner posts; defaults to the current ISO week/year. |
+| `uploadImage(filePathOrBytes, contentType = "image/webp")` | Upload an image; returns the Firebase Storage download URL. |
+| `uploadVideo(videoPathOrBytes, options?)` | Upload a video (auto-compresses at >= 6 MiB); returns the download URL. |
+| `optimizeVideo(videoInput, options?)` | Compress a video with FFmpeg; returns the encoded `Buffer`. |
+| `extractThumbnail(videoInput, timestampSec = 1.0)` | Extract a frame as a WebP `Buffer` (empty buffer if FFmpeg produces nothing). |
+| `buildOverlay(options?)` | Build a caption overlay object. Synchronous. |
+| `recordPostedMoment(momentData)` | Record a posted moment in the local `my_moments_<uid>.json` cache. Synchronous. |
 
-`post()` options: `image` (path/Buffer/Storage URL), `video`, `caption`, `icon`, `colors` (hex pair), `textColor`, `noteType`, `isPrivate`, `recipients`. Images are converted to WebP with `sharp`; videos are compressed to HEVC under 6 MB with a thumbnail extracted automatically. `NoteType` and `caption_presets.json` provide 158+ gradient pill presets.
+`post()` options: `image` (path/Buffer/Storage URL), `video`, `caption`, `noteType`, `icon`, `colors` (hex pair), `textColor`, `isPrivate` (`false`), `recipients` (`null` = all friends), `autoCompress` (`true`), `priority` (`"balanced"`), `progressCallback`. Images are converted to WebP with `sharp`; videos at or above 6 MiB are compressed with FFmpeg (HEVC when `libx265` is available, otherwise H.264) to a ~5.65 MB target, with a thumbnail extracted automatically when no image is supplied. `NoteType` and `caption_presets.json` provide 158 gradient pill presets.
 
 ## 7. `client.friends`
 
@@ -139,9 +148,9 @@ Built-in presets: iPhone 13 Pro, iPhone 13, iPhone 14 Pro, iPhone 14 Pro Max, iP
 | `getFriendRequests()` | Incoming/outgoing requests. |
 | `resolveInviteTokenFromUsername(username)` | Resolve a username to an invite token. |
 | `fetchUserByInviteToken(inviteToken)` | Look up a user by invite token. |
-| `sendRequest(userUid, source)` / `sendRequestByUsername(username)` | Send a friend request. |
+| `sendRequest(userUid, source = "inviteCardPopup")` / `sendRequestByUsername(username)` | Send a friend request. |
 | `acceptRequest(userUid)` | Accept a request. |
-| `remove(userUid)` / `block(userUid)` / `unblock(userUid)` | Manage contacts (UID or `@username` where supported). |
+| `remove(userOrUid)` / `block(userOrUid)` / `unblock(userOrUid)` | Manage contacts; accepts a UID, a username, or `@username`. |
 | `suggestFriends(phoneContacts)` | Contact-based friend suggestions. |
 
 ## 8. `client.chat`
@@ -149,14 +158,17 @@ Built-in presets: iPhone 13 Pro, iPhone 13, iPhone 14 Pro, iPhone 14 Pro Max, iP
 | Method | Description |
 |:---|:---|
 | `getConversations()` | Inbox list. |
-| `getMessages({ otherUserId })` | History with one user (local cache + server fetch). |
-| `sendMessage({ receiverUid, text })` | Send a direct message. |
-| `sendMoment(receiverUid, momentUid, text)` | Share a moment into chat. |
-| `sendReaction(conversationId, messageId, emoji)` | React with one emoji or a combo. |
+| `getMessages({ otherUserId, conversationId, fetchServer = true })` | History with one user (server fetch, falling back to the local cache). |
+| `fetchMessagesFromServer({ otherUserId, conversationId })` | Fetch messages from Firestore and mirror them into the local cache. |
+| `sendMessage({ receiverUid, text, momentUid })` | Send a direct message (or a moment when `momentUid` is set). |
+| `sendMoment(receiverUid, momentUid, text = null)` | Share a moment into chat. |
+| `sendReaction(conversationId, messageId, emoji, validateReceiver = true)` | React with one emoji or a combo. |
 | `removeReaction(conversationId, messageId)` | Remove a reaction. |
-| `markAsRead({ conversationUid, sendReadReceipt })` | Mark read; `false` = ghost mode. |
-| `deleteMessage(conversationUid, messageUid)` | Recall your own message. |
+| `markAsRead({ conversationUid, otherUserId, sendReadReceipt = true })` | Mark read; `sendReadReceipt: false` = ghost mode. |
+| `deleteMessage(conversationUid, messageUid, validateOwnership = true)` | Recall your own message. |
+| `recordMessage(options)` | Record a message in the local `chat_history.json` cache. Synchronous. |
 | `listenRealtime(otherUserId, onMessage, options)` | WebSocket listener with auto-reconnect (requires `ws`). |
+| `ChatModule.getSupportedReactions()` | Static; returns a copy of the 10-emoji `ReactionEmoji.OFFICIAL_PALETTE`. |
 
 ## 9. Exceptions
 

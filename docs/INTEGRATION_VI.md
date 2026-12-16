@@ -30,7 +30,7 @@
 npm install locket.js
 ```
 
-Yêu cầu **Node.js >= 18**. `sharp` dùng để xử lý ảnh; `ws` chỉ cần cho chat real-time.
+Yêu cầu **Node.js >= 18**. `sharp` và `ws` được cài sẵn như dependency của package (`sharp` chuyển ảnh sang WebP, tự dùng bytes gốc nếu không tải được; `ws` chỉ dùng cho chat real-time). Nén video và trích thumbnail cần thêm FFmpeg.
 
 Cài từ mã nguồn:
 
@@ -60,7 +60,7 @@ Session (kèm profile thiết bị) được lưu thành JSON và tự đọc l�
 
 ## 3. Giả lập thiết bị iOS
 
-Mặc định client giả lập ngẫu nhiên iPhone đời mới (iPhone 13 Pro → iPhone 15 Pro). Truyền `DeviceProfile` khi cần tự kiểm soát:
+Mặc định client giả lập ngẫu nhiên iPhone đời mới (iPhone 13 → iPhone 15 Pro). Truyền `DeviceProfile` khi cần tự kiểm soát:
 
 ```js
 const { LocketClient, DeviceProfile } = require("locket.js");
@@ -113,7 +113,7 @@ await client.moments.post({
 });
 ```
 
-Video tự nén HEVC (H.265) dưới 6 MB nhưng giữ nguyên độ phân giải gốc.
+Video từ 6 MiB trở lên tự nén bằng FFmpeg xuống mục tiêu ~5,65 MB — HEVC (H.265) khi bản FFmpeg có `libx265` (mặc định giữ nguyên độ phân giải gốc), ngược lại H.264. Cần FFmpeg (binary hệ thống hoặc package `imageio-ffmpeg`).
 
 ## 6. Feed & tương tác
 

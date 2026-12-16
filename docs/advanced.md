@@ -156,9 +156,10 @@ Video flow:
 
 ```text
 input (path / Buffer / URL)
-  → size check
-  → optional optimizeVideo() with FFmpeg
   → thumbnail extraction when no image is supplied
+  → thumbnail upload to Firebase Storage
+  → video size check inside uploadVideo()
+  → optional optimizeVideo() with FFmpeg (at or above 6 MiB)
   → Firebase Storage resumable upload
   → download URL
   → postMomentV2

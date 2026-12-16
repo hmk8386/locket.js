@@ -115,5 +115,5 @@ async function publishVideo(filePath) {
 
 - `sharp` is used for image conversion. If it is unavailable, the SDK uploads the original bytes with the declared content type; this is a fallback, not a guarantee that the image is valid WebP.
 - FFmpeg is required for video compression and thumbnail extraction. Install `imageio-ffmpeg` or a system FFmpeg build.
-- Uploads and downloads use timeouts from the SDK's HTTP helper. Very large files on slow connections may need a longer timeout or a different upload strategy.
+- Storage resumable init/transfer and remote media downloads use the global `fetch` without a timeout, so very large or slow uploads have no SDK-level deadline — enforce your own at the application level if needed. (The SDK's 30-second HTTP helper timeout applies to API/Firestore calls and to the avatar upload.)
 - There is no automatic retry for failed storage uploads. Handle `StorageUploadError` in the calling application.

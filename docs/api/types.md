@@ -70,7 +70,7 @@ ReactionEmoji.DEFAULT_QUICK_REACTIONS; // ["💛", "🔥", "😍", "💕"]
 ReactionEmoji.OFFICIAL_PALETTE;        // all ten emoji above
 ```
 
-`ChatModule.getSupportedReactions()` returns a copy of `OFFICIAL_PALETTE`.
+`ChatModule.getSupportedReactions()` returns a copy of `OFFICIAL_PALETTE`. The class is also reachable per client instance as `client.chat.ReactionEmoji` (assigned in the `ChatModule` constructor).
 
 ## Return shapes
 

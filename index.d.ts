@@ -36,6 +36,9 @@ export class DeviceProfile {
 
 export class SessionManager {
   static FIREBASE_API_KEY: string;
+  static FIREBASE_AUTH_URL: string;
+  static FIREBASE_TOKEN_URL: string;
+  static FIREBASE_APP_ID: string;
   sessionPath: string;
   device: DeviceProfile;
   uid: string | null;
@@ -72,11 +75,10 @@ export class LocketAPIError extends LocketError { statusCode: number | null; res
 export class StorageUploadError extends LocketError {}
 
 export class UserModule { constructor(client: LocketClient); [key: string]: any; }
-export class MomentsModule { constructor(client: LocketClient); getMoments(options?: { filteredByUserId?: string | null; limit?: number; pageToken?: string | null }): Promise<{ moments: any[]; nextPageToken: string | null }>; [key: string]: any; }
+export class MomentsModule { static STORAGE_IMG_URL: string; static STORAGE_VIDEO_URL: string; constructor(client: LocketClient); getMoments(options?: { filteredByUserId?: string | null; limit?: number; pageToken?: string | null }): Promise<{ moments: any[]; nextPageToken: string | null }>; [key: string]: any; }
 export class FriendsModule { constructor(client: LocketClient); [key: string]: any; }
-export class ChatModule { constructor(client: LocketClient); [key: string]: any; ReactionEmoji: any; }
+export class ChatModule { static getSupportedReactions(): string[]; constructor(client: LocketClient); [key: string]: any; ReactionEmoji: typeof ReactionEmoji; }
 export class NoteType { static [key: string]: string; }
 export class ReactionEmoji { static [key: string]: any; }
 
-export const MomentsModuleExport: any;
 export {};

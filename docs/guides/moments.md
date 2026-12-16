@@ -79,7 +79,7 @@ await client.moments.post({
 });
 ```
 
-When `recipients` is a non-empty array, `sent_to_all` is `false`.
+When `recipients` is an array (including an empty one), `sent_to_all` is `false`. Pass `null` (the default) to send to all friends, unless `isPrivate` is set.
 
 ### Video moment
 

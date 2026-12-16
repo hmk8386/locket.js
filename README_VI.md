@@ -62,11 +62,11 @@ Nếu bạn tìm kiếm *"locket api"*, *"locket camera api nodejs"* hay *"locke
 
 ## Tính năng nổi bật
 
-- **Giả lập iOS thực tế** - định danh phần cứng iPhone (iPhone 13 Pro → iPhone 15 Pro Max), bundle ID `com.locket.Locket`, Firebase GMPID và payload analytics Protobuf.
+- **Giả lập iOS thực tế** - định danh phần cứng iPhone (iPhone 13 → iPhone 15 Pro), bundle ID `com.locket.Locket`, Firebase GMPID và payload analytics Protobuf.
 - **Tự làm mới token** - Firebase JWT `idToken` được gia hạn tự động trước khi hết hạn.
-- **Xử lý media thông minh** - ảnh chuyển sang `.webp` qua `sharp`, upload bằng giao thức Google Cloud Storage Resumable; video tự nén HEVC dưới 6 MB.
+- **Xử lý media thông minh** - ảnh chuyển sang `.webp` qua `sharp`, upload bằng giao thức Google Cloud Storage Resumable; video từ 6 MiB trở lên tự nén bằng FFmpeg (HEVC khi có `libx265`, ngược lại H.264) xuống mục tiêu ~5,65 MB.
 - **Chat thời gian thực** - lắng nghe tin nhắn qua `wss://api.locketcamera.com/wss_v2/chat`, tự kết nối lại.
-- **158+ caption preset** - nhãn gradient `NoteType`, tự chọn icon và màu.
+- **158 caption preset** - nhãn gradient `NoteType`, tự chọn icon và màu.
 - **Lỗi có kiểu rõ ràng** - `AuthenticationError`, `StorageUploadError`, `LocketAPIError`.
 
 ---
@@ -85,7 +85,7 @@ cd locket.js
 npm install
 ```
 
-Yêu cầu **Node.js >= 18**. `sharp` cần cho xử lý ảnh; `ws` chỉ cần cho chat real-time.
+Yêu cầu **Node.js >= 18**. `sharp` và `ws` được cài sẵn như dependency của package (`sharp` chuyển ảnh sang WebP — SDK tự dùng bytes gốc nếu không tải được `sharp`; `ws` chỉ dùng cho `listenRealtime()`). Nén video và trích thumbnail cần thêm FFmpeg (hệ thống `ffmpeg` hoặc package `imageio-ffmpeg`).
 
 ---
 
@@ -122,7 +122,7 @@ Session được lưu dưới dạng JSON trên đĩa (quyền `0600` trên hệ
 
 ## Tài liệu API theo module
 
-Mọi method đều trả về `Promise`. Client có 4 module chính: `client.user`, `client.moments`, `client.friends`, `client.chat`.
+Method của module trả về `Promise`, trừ các hàm đồng bộ được ghi chú trong tài liệu API (`buildOverlay()`, `recordPostedMoment()` và `recordMessage()` là đồng bộ). Client có 4 module chính: `client.user`, `client.moments`, `client.friends`, `client.chat`.
 
 ### 1. Xác thực & phiên (`client.session`)
 
@@ -166,7 +166,7 @@ await client.moments.post({
   colors: ["#FF416C", "#8A2387"],
 });
 
-// Video (tự nén HEVC < 6 MB, tự trích thumbnail)
+// Video (tự nén xuống dưới 6 MiB; HEVC nếu có, ngược lại H.264; tự trích thumbnail)
 await client.moments.post({ video: "clip.mp4", noteType: NoteType.MUSIC });
 
 // Feed, phân trang & tương tác

@@ -166,13 +166,13 @@ On non-Windows systems the file is written with mode `0600`. Containers need a w
 
 **Cause:** The local chat history says the message is not yours.
 
-**Fix:** Only recall your own messages. If the cache is wrong, refresh the history or remove the cache after verifying the server state. Passing `validateOwnership: false` skips the local check, but the backend may still reject the request.
+**Fix:** Only recall your own messages. If the cache is wrong, refresh the history or remove the cache after verifying the server state. Passing `false` as the third argument (`deleteMessage(conversationUid, messageUid, false)`) skips the local check, but the backend may still reject the request.
 
 ### `Cannot react to your own message`
 
 **Cause:** The local chat history identifies the target message as yours.
 
-**Fix:** React to the friend's message instead. Passing `validateReceiver: false` skips the local check, but this can still fail server-side.
+**Fix:** React to the friend's message instead. Passing `false` as the fourth argument (`sendReaction(conversationId, messageId, emoji, false)`) skips the local check, but this can still fail server-side.
 
 ### `The 'ws' package is required for real-time streaming`
 

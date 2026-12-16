@@ -8,7 +8,7 @@
 | Hướng dẫn tích hợp từng bước | [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) · [INTEGRATION.md](INTEGRATION.md) (EN) |
 | Bản tiếng Anh của danh mục này | [FEATURES.md](FEATURES.md) |
 
-> **Phiên bản:** 0.0.4 · **Gói npm:** [locket.js](https://www.npmjs.com/package/locket.js) · **Giấy phép:** PolyForm-Noncommercial-1.0.0
+> **Phiên bản:** 0.0.5 · **Gói npm:** [locket.js](https://www.npmjs.com/package/locket.js) · **Giấy phép:** PolyForm-Noncommercial-1.0.0
 
 ---
 
@@ -38,7 +38,7 @@ locket.js/
 │   ├── .moments  -> MomentsModule  (media, feed, cảm xúc)
 │   ├── .friends  -> FriendsModule  (bạn bè, nhóm, chặn)
 │   └── .chat     -> ChatModule     (tin nhắn & WebSocket)
-└── index.js xuất tất cả các lớp trên, NoteType và ReactionEmoji
+└── index.js xuất client, các lớp session/device, bốn module, NoteType, ReactionEmoji và các lớp ngoại lệ
 ```
 
 Trừ khi ghi chú khác, mọi method đều `async`. Thư viện dùng CommonJS: `const { LocketClient } = require("locket.js");`
@@ -47,10 +47,10 @@ Trừ khi ghi chú khác, mọi method đều `async`. Thư viện dùng CommonJ
 
 | Thành viên | Chữ ký | Mô tả |
 |:---|:---|:---|
-| constructor | `new LocketClient({ sessionPath, device })` | Tạo client; tự đọc session từ `sessionPath` nếu có. |
+| constructor | `new LocketClient({ sessionPath, device, autoEmulate, ...deviceOptions })` | Tạo client; tự đọc session từ `sessionPath` nếu có. Các trường thiết bị lẻ (vd `modelName`, `hardwareModel`) được chuyển cho `DeviceProfile`. |
 | `login` | `await client.login(email, password)` | Đăng nhập Firebase và lưu session. |
-| `isAuthenticated` | `client.isAuthenticated()` | `true` khi có session hợp lệ. |
-| `setDevice` | `client.setDevice(options)` | Thay profile thiết bị (nhận `DeviceProfile` hoặc object options). |
+| `isAuthenticated` | `client.isAuthenticated()` | `true` khi đủ cả `session.uid` và `session.idToken` (không kiểm tra hết hạn). |
+| `setDevice` | `client.setDevice(options)` | Cập nhật profile thiết bị tại chỗ từ object options thuần (không nhận `DeviceProfile` instance) và lưu session. `{ autoEmulate: true }` bật lại preset; `{ autoEmulate: false, ...fields }` chuyển sang giá trị tự đặt. |
 | `postApi` | `await client.postApi(endpoint, payload, options)` | Gọi trực tiếp endpoint backend khi chưa có wrapper. |
 
 ## 3. `DeviceProfile`
@@ -77,12 +77,15 @@ const client = new LocketClient({ sessionPath: "session.json", device });
 | `bundleId` | string | Mặc định `com.locket.Locket`. |
 | `appVersion` / `buildNumber` | string | Thông tin phiên bản client Locket. |
 | `modelInfo` | object | `{ name, model, hw, ios }`. |
+| `customUserAgent` / `customAnalytics` | any | Giá trị ghi đè, chỉ dùng ở chế độ tự đặt (`autoEmulate: false`). |
+| `appcheckToken` / `instanceIdToken` | string \| null | Giá trị header `X-Firebase-AppCheck` / `Firebase-Instance-Id-Token` tùy chọn. |
 | `userAgent` | getter | User-Agent chuẩn iOS. |
 | `analyticsData` | getter | Cờ thử nghiệm Protobuf và metadata client. |
 | `defaultHeaders` | getter | Header gồm `x-ios-bundle-identifier`. |
 | `setCustomDevice(options)` | method | Chuyển sang thiết bị tự định nghĩa. |
 | `enableAutoEmulation()` | method | Chuyển lại chế độ tự động. |
 | `toDict()` | method | Chuyển đổi sang object để lưu session. |
+| `DeviceProfile.fromDict(data)` | static | Khôi phục profile từ định dạng `toDict()`; truyền giá trị falsy trả về profile mặc định. |
 
 Preset có sẵn: iPhone 13 Pro, iPhone 13, iPhone 14 Pro, iPhone 14 Pro Max, iPhone 15 Pro.
 
@@ -120,15 +123,21 @@ Preset có sẵn: iPhone 13 Pro, iPhone 13, iPhone 14 Pro, iPhone 14 Pro Max, iP
 | `getAllMyMoments(options)` | Tất cả khoảnh khắc của bạn. |
 | `getSharedMomentsByUsername(username, limit)` | Khoảnh khắc mới nhất của một người bạn. |
 | `getSharedMomentsByUser(userUid, limit)` | Tương tự nhưng theo UID. |
-| `getViews(momentUid)` | Số lượt xem và danh sách người xem. |
-| `react(momentUid, reaction)` | Thả cảm xúc emoji. |
-| `comment(momentUid, receiverUid, text)` | Bình luận (gửi dưới dạng tin nhắn chat). |
+| `getViews(momentUid)` | Số lượt xem và danh sách người xem, kèm `reactions` từ Firestore. |
+| `react(momentUid, reaction = "❤️", fromMemory = false)` | Thả cảm xúc emoji. |
+| `comment(momentUid, receiverUid, text, fromMemory = false)` | Bình luận (gửi dưới dạng tin nhắn chat). |
 | `markAsViewed(momentUid)` | Đánh dấu đã xem. |
 | `delete(momentUid)` | Xóa khoảnh khắc của bạn. |
 | `getFilters()` | Danh sách filter có sẵn. |
-| `getRollcallPosts(weekOfYear, year)` | Bài banner rollcall. |
+| `getRollcallPosts(weekOfYear?, year?, source = "banner")` | Bài banner rollcall; mặc định tuần/năm ISO hiện tại. |
+| `uploadImage(filePathOrBytes, contentType = "image/webp")` | Upload ảnh; trả URL tải Firebase Storage. |
+| `uploadVideo(videoPathOrBytes, options?)` | Upload video (tự nén khi >= 6 MiB); trả URL tải. |
+| `optimizeVideo(videoInput, options?)` | Nén video bằng FFmpeg; trả `Buffer` đã mã hoá. |
+| `extractThumbnail(videoInput, timestampSec = 1.0)` | Trích một frame thành `Buffer` WebP (buffer rỗng nếu FFmpeg không tạo được frame). |
+| `buildOverlay(options?)` | Tạo object overlay caption. Đồng bộ. |
+| `recordPostedMoment(momentData)` | Ghi khoảnh khắc vừa đăng vào cache local `my_moments_<uid>.json`. Đồng bộ. |
 
-Options của `post()`: `image` (đường dẫn/Buffer/Storage URL), `video`, `caption`, `icon`, `colors` (cặp hex), `textColor`, `noteType`, `isPrivate`, `recipients`. Ảnh tự chuyển WebP qua `sharp`; video tự nén HEVC dưới 6 MB và tự trích thumbnail. `NoteType` + `caption_presets.json` cung cấp 158+ nhãn gradient.
+Options của `post()`: `image` (đường dẫn/Buffer/Storage URL), `video`, `caption`, `noteType`, `icon`, `colors` (cặp hex), `textColor`, `isPrivate` (`false`), `recipients` (`null` = tất cả bạn bè), `autoCompress` (`true`), `priority` (`"balanced"`), `progressCallback`. Ảnh tự chuyển WebP qua `sharp`; video từ 6 MiB trở lên tự nén bằng FFmpeg (HEVC khi có `libx265`, ngược lại H.264) xuống mục tiêu ~5,65 MB, và tự trích thumbnail khi không truyền ảnh. `NoteType` + `caption_presets.json` cung cấp 158 nhãn gradient.
 
 ## 7. `client.friends`
 
@@ -139,9 +148,9 @@ Options của `post()`: `image` (đường dẫn/Buffer/Storage URL), `video`, `
 | `getFriendRequests()` | Lời mời đến/đi. |
 | `resolveInviteTokenFromUsername(username)` | Đổi username sang invite token. |
 | `fetchUserByInviteToken(inviteToken)` | Tra cứu người dùng bằng invite token. |
-| `sendRequest(userUid, source)` / `sendRequestByUsername(username)` | Gửi lời mời kết bạn. |
+| `sendRequest(userUid, source = "inviteCardPopup")` / `sendRequestByUsername(username)` | Gửi lời mời kết bạn. |
 | `acceptRequest(userUid)` | Chấp nhận lời mời. |
-| `remove(userUid)` / `block(userUid)` / `unblock(userUid)` | Quản lý danh sách bạn/chặn. |
+| `remove(userOrUid)` / `block(userOrUid)` / `unblock(userOrUid)` | Quản lý danh sách bạn/chặn; nhận UID, username hoặc `@username`. |
 | `suggestFriends(phoneContacts)` | Gợi ý bạn bè từ danh bạ. |
 
 ## 8. `client.chat`
@@ -149,14 +158,17 @@ Options của `post()`: `image` (đường dẫn/Buffer/Storage URL), `video`, `
 | Method | Mô tả |
 |:---|:---|
 | `getConversations()` | Danh sách cuộc trò chuyện. |
-| `getMessages({ otherUserId })` | Lịch sử với một người (cache local + gọi server). |
-| `sendMessage({ receiverUid, text })` | Gửi tin nhắn trực tiếp. |
-| `sendMoment(receiverUid, momentUid, text)` | Chia sẻ khoảnh khắc vào chat. |
-| `sendReaction(conversationId, messageId, emoji)` | Thả một emoji hoặc tổ hợp emoji. |
+| `getMessages({ otherUserId, conversationId, fetchServer = true })` | Lịch sử với một người (lấy từ server, fallback cache local). |
+| `fetchMessagesFromServer({ otherUserId, conversationId })` | Lấy tin nhắn từ Firestore và đồng bộ vào cache local. |
+| `sendMessage({ receiverUid, text, momentUid })` | Gửi tin nhắn trực tiếp (hoặc khoảnh khắc khi đặt `momentUid`). |
+| `sendMoment(receiverUid, momentUid, text = null)` | Chia sẻ khoảnh khắc vào chat. |
+| `sendReaction(conversationId, messageId, emoji, validateReceiver = true)` | Thả một emoji hoặc tổ hợp emoji. |
 | `removeReaction(conversationId, messageId)` | Gỡ cảm xúc. |
-| `markAsRead({ conversationUid, sendReadReceipt })` | Đánh dấu đã đọc; `false` = chế độ ẩn. |
-| `deleteMessage(conversationUid, messageUid)` | Thu hồi tin nhắn của bạn. |
+| `markAsRead({ conversationUid, otherUserId, sendReadReceipt = true })` | Đánh dấu đã đọc; `sendReadReceipt: false` = chế độ ẩn. |
+| `deleteMessage(conversationUid, messageUid, validateOwnership = true)` | Thu hồi tin nhắn của bạn. |
+| `recordMessage(options)` | Ghi tin nhắn vào cache local `chat_history.json`. Đồng bộ. |
 | `listenRealtime(otherUserId, onMessage, options)` | Lắng nghe WebSocket, tự kết nối lại (cần `ws`). |
+| `ChatModule.getSupportedReactions()` | Static; trả bản sao của 10 emoji `ReactionEmoji.OFFICIAL_PALETTE`. |
 
 ## 9. Ngoại lệ
 
