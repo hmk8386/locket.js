@@ -54,16 +54,51 @@ export class SessionManager {
   getValidToken(): Promise<string>;
 }
 
+export interface AppCheckTokenResult {
+  token: string;
+  ttl?: string | number | null;
+  expiresAt?: number | null;
+}
+
+export type AppCheckProvider = (options?: { forceRefresh?: boolean }) =>
+  | string
+  | AppCheckTokenResult
+  | Promise<string | AppCheckTokenResult>;
+
+export class AppCheckManager {
+  device: DeviceProfile | null;
+  token: string | null;
+  tokenExpiresAt: number | null;
+  constructor(options?: {
+    token?: string | null;
+    provider?: AppCheckProvider | null;
+    device?: DeviceProfile | null;
+    apiKey?: string;
+    projectId?: string;
+    appId?: string;
+  });
+  setDevice(device: DeviceProfile | null): void;
+  setToken(token: string | null, expiresAt?: number | null): void;
+  setProvider(provider: AppCheckProvider | null): void;
+  getToken(options?: { forceRefresh?: boolean }): Promise<string | null>;
+  exchangeDeviceToken(deviceToken: string, options?: { limitedUse?: boolean; timeoutMs?: number }): Promise<AppCheckTokenResult>;
+}
+
 export class LocketClient {
   static API_BASE: string;
   device: DeviceProfile;
   session: SessionManager;
+  appcheck: AppCheckManager;
   user: any;
   moments: any;
   friends: any;
   chat: any;
   constructor(options?: any);
   setDevice(options?: any): void;
+  setAppCheckToken(token: string | null): void;
+  setAppCheckProvider(provider: AppCheckProvider | null): void;
+  getAppCheckToken(forceRefresh?: boolean): Promise<string | null>;
+  exchangeDeviceCheckToken(deviceToken: string, options?: { limitedUse?: boolean; timeoutMs?: number }): Promise<AppCheckTokenResult>;
   isAuthenticated(): boolean;
   login(email: string, password: string): Promise<any>;
   postApi(endpoint: string, payload?: any, options?: any): Promise<any>;

@@ -31,7 +31,7 @@ new DeviceProfile(options)
 | `hardwareModel` | Preset identifier | Hardware model, with or without `hw/` |
 | `customUserAgent` | `null` | Custom User-Agent for custom mode |
 | `customAnalytics` | `null` | Custom analytics object for custom mode |
-| `appcheckToken` | `null` | Firebase App Check token |
+| `appcheckToken` | `null` | Static Firebase App Check token (fallback). For rotating tokens, prefer `LocketClient`'s `appcheckProvider` / `setAppCheckProvider()` |
 | `instanceIdToken` | `null` | Firebase Instance ID token |
 
 ## Properties
@@ -87,6 +87,8 @@ Returns the headers used by API requests:
 | `x-ios-bundle-identifier` | `device.bundleId` |
 | `X-Firebase-AppCheck` | `appcheckToken`, when set |
 | `Firebase-Instance-Id-Token` | `instanceIdToken`, when set |
+
+`LocketClient.postApi()` may override `X-Firebase-AppCheck` with a fresher token resolved by `AppCheckManager` (provider or DeviceCheck exchange) when one is available; see [App Check tokens](client.md#app-check-tokens).
 
 ## Methods
 

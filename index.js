@@ -1,6 +1,7 @@
 const { LocketClient } = require("./lib/client");
 const { DeviceProfile } = require("./lib/device");
 const { SessionManager } = require("./lib/session");
+const { AppCheckManager } = require("./lib/appcheck");
 const { LocketError, AuthenticationError, LocketAPIError, StorageUploadError } = require("./lib/exceptions");
 const { UserModule } = require("./lib/modules/user");
 const { MomentsModule, NoteType } = require("./lib/modules/moments");
@@ -11,6 +12,7 @@ module.exports = {
   LocketClient,
   DeviceProfile,
   SessionManager,
+  AppCheckManager,
   LocketError,
   AuthenticationError,
   LocketAPIError,

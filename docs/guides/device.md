@@ -80,7 +80,7 @@ const client = new LocketClient({
 });
 ```
 
-If both `device` and individual device options are provided, the `device` instance is used.
+If both `device` and individual device options are provided, the `device` instance is used. When no `device` instance is provided but a session file at `sessionPath` already contains a saved profile, that persisted profile is loaded and used instead of a freshly generated one, so the installation identity stays stable between runs. An explicitly passed `appcheckToken` still wins over a token stored in that saved profile.
 
 ## Switching later
 
@@ -124,7 +124,7 @@ device.defaultHeaders;
 
 Includes `User-Agent`, `Content-Type`, `Accept` and `x-ios-bundle-identifier`. When tokens are configured, it also adds:
 
-- `X-Firebase-AppCheck` from `appcheckToken`
+- `X-Firebase-AppCheck` from `appcheckToken` (a fresher provider/exchanged token from `AppCheckManager` overrides it in `LocketClient.postApi()`; see [App Check tokens](../api/client.md#app-check-tokens))
 - `Firebase-Instance-Id-Token` from `instanceIdToken`
 
 ## Serialisation

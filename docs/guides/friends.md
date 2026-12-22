@@ -105,6 +105,22 @@ const suggestions = await client.friends.suggestFriends([
 
 `phoneContacts` is optional and defaults to an empty array. The SDK forwards the array as `contacts` without validating its schema, so use the shape expected by the private API.
 
+## App Check token (401 on friend mutations)
+
+Sending, accepting, removing or blocking goes through `postApi("sendFriendRequest", …)` and the equivalent mutation endpoints. Those calls can be rejected with `401` ("Firebase App Check token is invalid") when no valid `X-Firebase-AppCheck` token is sent, even though listing friends — which reads Firestore directly — still works. App Check tokens expire after about an hour and cannot be generated in pure Node.js; they must come from a real iOS device's DeviceCheck/App Attest attestation, directly or via a token service you control.
+
+```js
+// Fresh token captured from the official iOS app, refreshed by your own service:
+const client = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckProvider: async () => process.env.LOCKET_APPCHECK_TOKEN,
+});
+
+await client.friends.sendRequest("TARGET_USER_UID");
+```
+
+See [App Check tokens](../api/client.md#app-check-tokens) and troubleshooting for details.
+
 ## Error behaviour
 
 The friend list and request methods intentionally swallow many Firestore failures and fall back to empty arrays or partial profiles. This keeps listing operations usable when one lookup fails, but it also means an empty result is not always proof that the account has no friends. Log the underlying data you need at the application level if exact diagnostics matter.

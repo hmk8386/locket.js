@@ -23,7 +23,7 @@
   ],
   "scripts": {
     "test": "node --test tests/*.js",
-    "lint": "node --check index.js && node --check lib/client.js && node --check lib/device.js && node --check lib/exceptions.js && node --check lib/http.js && node --check lib/session.js && node --check lib/modules/chat.js && node --check lib/modules/friends.js && node --check lib/modules/moments.js && node --check lib/modules/user.js"
+    "lint": "node --check index.js && node --check lib/appcheck.js && node --check lib/client.js && node --check lib/device.js && node --check lib/exceptions.js && node --check lib/http.js && node --check lib/session.js && node --check lib/modules/chat.js && node --check lib/modules/friends.js && node --check lib/modules/moments.js && node --check lib/modules/user.js"
   },
   "keywords": [
     "locket",

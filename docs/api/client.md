@@ -19,6 +19,8 @@ new LocketClient(options)
 | `sessionPath` | `"locket.js_session.json"` | Session JSON path; loaded on construction |
 | `device` | `null` | A `DeviceProfile` instance to use |
 | `autoEmulate` | `true` | Use the built-in iPhone presets |
+| `appcheckToken` / `appCheckToken` | `null` | Static Firebase App Check token. An explicitly passed token wins over a token persisted in a previous session file |
+| `appcheckProvider` / `appCheckProvider` | `null` | Async (or sync) function returning a fresh App Check token; see [App Check tokens](#app-check-tokens) |
 | Device fields | - | Fields such as `modelName`, `hardwareModel`, `iosVersion`, `appVersion`, `buildNumber`, `installationId` |
 
 When `device` is omitted, the client creates a profile. Passing any additional device field also causes a custom profile to be constructed with `autoEmulate` and those fields.
@@ -29,6 +31,7 @@ When `device` is omitted, the client creates a profile. Passing any additional d
 |:--|:--|:--|
 | `device` | `DeviceProfile` | Headers, User-Agent and analytics |
 | `session` | `SessionManager` | Tokens, login state and persistence |
+| `appcheck` | `AppCheckManager` | App Check token resolution, caching and DeviceCheck exchange |
 | `user` | `UserModule` | Profile and account settings |
 | `moments` | `MomentsModule` | Moments, feeds and media |
 | `friends` | `FriendsModule` | Friends, requests and groups |
@@ -72,6 +75,45 @@ client.setDevice({
 
 Updates the device profile and saves the session. Accepts device option fields, not a `DeviceProfile` instance.
 
+### App Check tokens
+
+Some endpoints, notably friend mutations such as `sendFriendRequest`, are rejected with `401` when the `X-Firebase-AppCheck` header is missing, expired or invalid. App Check tokens are short-lived (about one hour) and cannot be minted by pure Node.js code: Firebase only issues one from an Apple DeviceCheck/App Attest attestation produced on a real iOS device (or a service backed by one). Copying a token out of an example, such as the one hard-coded in the `Client-Locket-Dio` backend, does not work for long — that token expired in 2024.
+
+`AppCheckManager` (`client.appcheck`) resolves a token in this order: provider result (cached until its JWT `exp`, with a 60s safety skew), cached exchanged token, then the static token. `postApi()` sends the resolved token as `X-Firebase-AppCheck`, overriding the static `device.appcheckToken` header when a fresher token is available.
+
+```js
+// 1. Static token captured from a request made by the official iOS app.
+//    Pass a fresh one each run; it wins over any token saved in the session file.
+const client = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckToken: process.env.LOCKET_APPCHECK_TOKEN,
+});
+
+// 2. Provider: called (and cached) whenever a fresh token is needed.
+//    Return a string, or { token, ttl } / { token, expiresIn } / { token, expiresAt }.
+const client2 = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckProvider: async () => {
+    const res = await fetch("https://your-token-service.example/appcheck");
+    return res.json(); // { token: "eyJ...", ttl: "3600s" }
+  },
+});
+
+// 3. Exchange an Apple DeviceCheck token obtained on a real iOS device.
+const { token } = await client.exchangeDeviceCheckToken("apple-devicecheck-token");
+```
+
+Methods:
+
+| Method | Description |
+| :--- | :--- |
+| `getAppCheckToken(forceRefresh)` | Resolve the current token, or `null` when none is configured. `forceRefresh: true` bypasses the provider cache |
+| `setAppCheckToken(token)` | Set the static token on the device profile, the manager and the saved session |
+| `setAppCheckProvider(provider)` | Set or replace the token provider (not persisted; functions cannot be serialised) |
+| `exchangeDeviceCheckToken(deviceToken, options)` | POST the DeviceCheck token to Firebase `exchangeDeviceCheckToken` for `locket-4252a`, cache and persist the issued App Check token |
+
+`AppCheckManager` is also exported from the package for standalone use.
+
 ### `postApi(endpoint, payload, options)`
 
 ```js
@@ -92,6 +134,7 @@ The request:
 
 - gets a valid token from `session.getValidToken()`
 - includes the device's default headers and an `Authorization: Bearer` header
+- when an App Check token is available from `appcheck` (provider, exchanged or static), sends it as `X-Firebase-AppCheck`, overriding the static device header
 - wraps the payload as `{ data: { ...payload, analytics: device.analyticsData } }`
 - sends `POST` as JSON
 
@@ -102,6 +145,7 @@ The response is unwrapped: if the JSON contains `result`, that value is returned
 - the network request fails (`statusCode` is `null`)
 - the HTTP response is not successful
 - the response body contains `error` or `errors`
+- the unwrapped `result` contains `errors`, or a numeric `status` of 400 or above (Locket often reports failures such as an invalid App Check token this way over HTTP 200; the thrown `LocketAPIError.statusCode` then comes from `result.status` and `error.responseData` holds the full body)
 
 Use this method only for endpoints that the SDK does not already wrap. Prefer the feature modules for normal usage.
 

@@ -186,6 +186,39 @@ npm install ws
 
 `ws` is a normal dependency of `locket.js`; this usually indicates a broken install.
 
+### Friend mutation fails with 401 / "Firebase App Check token is invalid"
+
+**Cause:** A 401 from an endpoint such as `sendFriendRequest` has two common causes: an expired/invalid Firebase ID token, or a missing, expired or invalid `X-Firebase-AppCheck` token. App Check tokens live for about one hour. Pure Node.js cannot mint a valid one — Firebase only issues it from an Apple DeviceCheck/App Attest attestation made on a real iOS device, and a token copied from an example (for instance the hard-coded one in the `Client-Locket-Dio` self-hosted backend, which expired in 2024) stays expired. Listing friends reads Firestore directly and may keep working while mutations fail.
+
+**Fix:** First confirm which 401 it is by logging the error details:
+
+```js
+try {
+  await client.friends.sendRequest("TARGET_USER_UID");
+} catch (error) {
+  console.error(error.statusCode, error.message, error.responseData);
+}
+```
+
+If the message mentions App Check, supply a fresh token and retry:
+
+```js
+// Token captured from a request by the official Locket iOS app (valid ~1 hour),
+// or returned by your own token service:
+client.setAppCheckToken(process.env.LOCKET_APPCHECK_TOKEN);
+// or, for automatic rotation:
+const client2 = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckProvider: async () => process.env.LOCKET_APPCHECK_TOKEN,
+});
+// or, if you have an Apple DeviceCheck token from a real device:
+await client.exchangeDeviceCheckToken("apple-devicecheck-token");
+```
+
+For long-running processes use a provider that fetches a fresh token from a device/token service you control; a static token will expire within the hour. See [App Check tokens](api/client.md#app-check-tokens).
+
+If the message is about authentication instead, the ID token likely expired or was revoked: log in again (see `Token refresh failed` above).
+
 ### Requests work for a while, then fail
 
 **Cause:** The process kept an expired session, or the refresh token was revoked.
