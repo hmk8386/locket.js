@@ -8,7 +8,7 @@
 | Step-by-step integration examples | [INTEGRATION.md](INTEGRATION.md) (EN) · [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) |
 | Vietnamese version of this catalog | [FEATURES_VI.md](FEATURES_VI.md) |
 
-> **Version:** 0.0.5 · **Package:** [locket.js on npm](https://www.npmjs.com/package/locket.js) · **License:** PolyForm-Noncommercial-1.0.0
+> **Version:** 0.0.6 · **Package:** [locket.js on npm](https://www.npmjs.com/package/locket.js) · **License:** PolyForm-Noncommercial-1.0.0
 
 ---
 
@@ -34,11 +34,12 @@ locket.js/
 ├── LocketClient (entry point)
 │   ├── .device   -> DeviceProfile  (iOS emulation, headers, analytics)
 │   ├── .session  -> SessionManager (Firebase auth & token refresh)
+│   ├── .appcheck -> AppCheckManager (App Check token: static/provider/exchange)
 │   ├── .user     -> UserModule     (profile & settings)
 │   ├── .moments  -> MomentsModule  (media, feed, reactions)
 │   ├── .friends  -> FriendsModule  (friends, groups, blocking)
 │   └── .chat     -> ChatModule     (messages & WebSocket)
-└── index.js exports the client, session/device classes, the four modules, NoteType, ReactionEmoji and the error classes
+└── index.js exports the client, session/device classes, AppCheckManager, the four modules, NoteType, ReactionEmoji and the error classes
 ```
 
 All module methods are `async` unless marked otherwise. The client is CommonJS: `const { LocketClient } = require("locket.js");`
@@ -47,11 +48,16 @@ All module methods are `async` unless marked otherwise. The client is CommonJS: 
 
 | Member | Signature | Description |
 |:---|:---|:---|
-| constructor | `new LocketClient({ sessionPath, device, autoEmulate, ...deviceOptions })` | Creates the client; loads a saved session from `sessionPath` when present. Individual device fields (e.g. `modelName`, `hardwareModel`) are forwarded to `DeviceProfile`. |
+| constructor | `new LocketClient({ sessionPath, device, autoEmulate, appcheckToken, appcheckProvider, ...deviceOptions })` | Creates the client; loads a saved session from `sessionPath` when present. Individual device fields (e.g. `modelName`, `hardwareModel`) are forwarded to `DeviceProfile`. An explicitly passed `appcheckToken` wins over a token persisted in an older session file. |
 | `login` | `await client.login(email, password)` | Authenticates with Firebase and persists the session. |
 | `isAuthenticated` | `client.isAuthenticated()` | Returns `true` when both `session.uid` and `session.idToken` are present (expiry is not checked). |
 | `setDevice` | `client.setDevice(options)` | Updates the device profile in place from a plain options object (not a `DeviceProfile` instance) and saves the session. `{ autoEmulate: true }` re-enables presets; `{ autoEmulate: false, ...fields }` switches to custom values. |
-| `postApi` | `await client.postApi(endpoint, payload, options)` | Low-level POST to a Locket backend endpoint (escapes when a module has no wrapper). |
+| `appcheck` | `client.appcheck` | `AppCheckManager` instance (property). |
+| `getAppCheckToken` | `await client.getAppCheckToken(forceRefresh)` | Resolves the current App Check token (provider cache → exchanged → static) or `null`. |
+| `setAppCheckToken` | `client.setAppCheckToken(token)` | Sets the static token on the device profile, the manager and the saved session. |
+| `setAppCheckProvider` | `client.setAppCheckProvider(provider)` | Sets a provider returning a token string or `{ token, ttl }` / `{ token, expiresIn }` / `{ token, expiresAt }`. Not persisted. |
+| `exchangeDeviceCheckToken` | `await client.exchangeDeviceCheckToken(deviceToken, options)` | Exchanges an Apple DeviceCheck token via Firebase `exchangeDeviceCheckToken` and persists the issued App Check token. |
+| `postApi` | `await client.postApi(endpoint, payload, options)` | Low-level POST to a Locket backend endpoint (escape hatch when a module has no wrapper). Sends `X-Firebase-AppCheck` when a token is available and throws on inner `result.errors` / `result.status >= 400`. |
 
 ## 3. `DeviceProfile`
 
@@ -78,10 +84,10 @@ const client = new LocketClient({ sessionPath: "session.json", device });
 | `appVersion` / `buildNumber` | string | Locket client version metadata. |
 | `modelInfo` | object | `{ name, model, hw, ios }`. |
 | `customUserAgent` / `customAnalytics` | any | Overrides used only in custom mode (`autoEmulate: false`). |
-| `appcheckToken` / `instanceIdToken` | string \| null | Optional `X-Firebase-AppCheck` / `Firebase-Instance-Id-Token` header values. |
+| `appcheckToken` / `instanceIdToken` | string \| null | Optional static `X-Firebase-AppCheck` fallback (prefer the client `appcheckProvider` for rotating tokens) / `Firebase-Instance-Id-Token` header values. |
 | `userAgent` | getter | iOS-formatted User-Agent. |
 | `analyticsData` | getter | Protobuf experiment flags and client metadata. |
-| `defaultHeaders` | getter | Headers including `x-ios-bundle-identifier`. |
+| `defaultHeaders` | getter | Headers including `x-ios-bundle-identifier`; `postApi` may override `X-Firebase-AppCheck` with a fresher manager token. |
 | `setCustomDevice(options)` | method | Switch to custom hardware values. |
 | `enableAutoEmulation()` | method | Switch back to automatic presets. |
 | `toDict()` | method | Serialize for session storage. |
@@ -182,5 +188,7 @@ npm run lint      # syntax-check index.js and lib/
 npm pack --dry-run
 npm publish
 ```
+
+Before publishing, bump the version in `package.json`/`package-lock.json` and sync this docs site in the same release: version strings (`docs/index.html`, `docs/home.md`, `docs/getting-started/installation.md`, this catalog EN/VI), the API catalog above, `docs/api/*`, and any guide whose behaviour changed. See `AGENTS.md` in the repository root.
 
 `package.json` declares `exports`, TypeScript types (`index.d.ts`), keywords for npm search, and the PolyForm Noncommercial license. See [overview](overview.md) for the disclaimer.

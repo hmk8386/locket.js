@@ -8,7 +8,7 @@
 | Hướng dẫn tích hợp từng bước | [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) · [INTEGRATION.md](INTEGRATION.md) (EN) |
 | Bản tiếng Anh của danh mục này | [FEATURES.md](FEATURES.md) |
 
-> **Phiên bản:** 0.0.5 · **Gói npm:** [locket.js](https://www.npmjs.com/package/locket.js) · **Giấy phép:** PolyForm-Noncommercial-1.0.0
+> **Phiên bản:** 0.0.6 · **Gói npm:** [locket.js](https://www.npmjs.com/package/locket.js) · **Giấy phép:** PolyForm-Noncommercial-1.0.0
 
 ---
 
@@ -34,11 +34,12 @@ locket.js/
 ├── LocketClient (điểm vào)
 │   ├── .device   -> DeviceProfile  (giả lập iOS, headers, analytics)
 │   ├── .session  -> SessionManager (xác thực Firebase & làm mới token)
+│   ├── .appcheck -> AppCheckManager (App Check token: tĩnh/provider/đổi từ DeviceCheck)
 │   ├── .user     -> UserModule     (hồ sơ & cài đặt)
 │   ├── .moments  -> MomentsModule  (media, feed, cảm xúc)
 │   ├── .friends  -> FriendsModule  (bạn bè, nhóm, chặn)
 │   └── .chat     -> ChatModule     (tin nhắn & WebSocket)
-└── index.js xuất client, các lớp session/device, bốn module, NoteType, ReactionEmoji và các lớp ngoại lệ
+└── index.js xuất client, các lớp session/device, AppCheckManager, bốn module, NoteType, ReactionEmoji và các lớp ngoại lệ
 ```
 
 Trừ khi ghi chú khác, mọi method đều `async`. Thư viện dùng CommonJS: `const { LocketClient } = require("locket.js");`
@@ -47,11 +48,16 @@ Trừ khi ghi chú khác, mọi method đều `async`. Thư viện dùng CommonJ
 
 | Thành viên | Chữ ký | Mô tả |
 |:---|:---|:---|
-| constructor | `new LocketClient({ sessionPath, device, autoEmulate, ...deviceOptions })` | Tạo client; tự đọc session từ `sessionPath` nếu có. Các trường thiết bị lẻ (vd `modelName`, `hardwareModel`) được chuyển cho `DeviceProfile`. |
+| constructor | `new LocketClient({ sessionPath, device, autoEmulate, appcheckToken, appcheckProvider, ...deviceOptions })` | Tạo client; tự đọc session từ `sessionPath` nếu có. Các trường thiết bị lẻ (vd `modelName`, `hardwareModel`) được chuyển cho `DeviceProfile`. Token `appcheckToken` truyền tường minh thắng token đã lưu trong file session cũ. |
 | `login` | `await client.login(email, password)` | Đăng nhập Firebase và lưu session. |
 | `isAuthenticated` | `client.isAuthenticated()` | `true` khi đủ cả `session.uid` và `session.idToken` (không kiểm tra hết hạn). |
 | `setDevice` | `client.setDevice(options)` | Cập nhật profile thiết bị tại chỗ từ object options thuần (không nhận `DeviceProfile` instance) và lưu session. `{ autoEmulate: true }` bật lại preset; `{ autoEmulate: false, ...fields }` chuyển sang giá trị tự đặt. |
-| `postApi` | `await client.postApi(endpoint, payload, options)` | Gọi trực tiếp endpoint backend khi chưa có wrapper. |
+| `appcheck` | `client.appcheck` | Thể hiện `AppCheckManager` (thuộc tính). |
+| `getAppCheckToken` | `await client.getAppCheckToken(forceRefresh)` | Tìm token App Check hiện tại (cache provider → token đã đổi → token tĩnh) hoặc `null`. |
+| `setAppCheckToken` | `client.setAppCheckToken(token)` | Đặt token tĩnh cho profile thiết bị, manager và session đã lưu. |
+| `setAppCheckProvider` | `client.setAppCheckProvider(provider)` | Đặt provider trả về chuỗi token hoặc `{ token, ttl }` / `{ token, expiresIn }` / `{ token, expiresAt }`. Không lưu xuống đĩa. |
+| `exchangeDeviceCheckToken` | `await client.exchangeDeviceCheckToken(deviceToken, options)` | Đổi Apple DeviceCheck token qua Firebase `exchangeDeviceCheckToken` và lưu App Check token được cấp. |
+| `postApi` | `await client.postApi(endpoint, payload, options)` | Gọi trực tiếp endpoint backend khi chưa có wrapper. Gửi `X-Firebase-AppCheck` khi có token và ném lỗi khi `result.errors` / `result.status >= 400` ở lớp trong. |
 
 ## 3. `DeviceProfile`
 
@@ -78,10 +84,10 @@ const client = new LocketClient({ sessionPath: "session.json", device });
 | `appVersion` / `buildNumber` | string | Thông tin phiên bản client Locket. |
 | `modelInfo` | object | `{ name, model, hw, ios }`. |
 | `customUserAgent` / `customAnalytics` | any | Giá trị ghi đè, chỉ dùng ở chế độ tự đặt (`autoEmulate: false`). |
-| `appcheckToken` / `instanceIdToken` | string \| null | Giá trị header `X-Firebase-AppCheck` / `Firebase-Instance-Id-Token` tùy chọn. |
+| `appcheckToken` / `instanceIdToken` | string \| null | Giá trị tĩnh dự phòng cho header `X-Firebase-AppCheck` (nên ưu tiên `appcheckProvider` của client khi token xoay vòng) / `Firebase-Instance-Id-Token`. |
 | `userAgent` | getter | User-Agent chuẩn iOS. |
 | `analyticsData` | getter | Cờ thử nghiệm Protobuf và metadata client. |
-| `defaultHeaders` | getter | Header gồm `x-ios-bundle-identifier`. |
+| `defaultHeaders` | getter | Header gồm `x-ios-bundle-identifier`; `postApi` có thể ghi đè `X-Firebase-AppCheck` bằng token mới hơn từ manager. |
 | `setCustomDevice(options)` | method | Chuyển sang thiết bị tự định nghĩa. |
 | `enableAutoEmulation()` | method | Chuyển lại chế độ tự động. |
 | `toDict()` | method | Chuyển đổi sang object để lưu session. |
@@ -182,5 +188,7 @@ npm run lint      # kiểm tra cú pháp index.js và lib/
 npm pack --dry-run
 npm publish
 ```
+
+Trước khi publish, tăng version trong `package.json`/`package-lock.json` và đồng bộ trang docs này trong cùng một lần phát hành: chuỗi version (`docs/index.html`, `docs/home.md`, `docs/getting-started/installation.md`, danh mục này EN/VI), danh mục API ở trên, `docs/api/*` và mọi hướng dẫn có hành vi thay đổi. Xem `AGENTS.md` ở thư mục gốc repo.
 
 `package.json` khai báo `exports`, kiểu TypeScript (`index.d.ts`), từ khóa cho npm search và giấy phép PolyForm Noncommercial. Xem [tổng quan](overview-vi.md) để đọc tuyên bố miễn trừ.

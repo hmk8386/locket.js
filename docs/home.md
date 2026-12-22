@@ -1,6 +1,6 @@
 <div class="docs-hero">
   <img class="docs-hero__logo" src="_media/logo.svg" alt="locket.js locket mark">
-  <h1>locket.js <small>0.0.5</small></h1>
+  <h1>locket.js <small>0.0.6</small></h1>
   <p class="docs-hero__tagline">An unofficial Node.js SDK for the private Locket Camera backend.</p>
   <p class="docs-badges">
     <span class="docs-badge docs-badge--npm">npm <strong>locket.js</strong></span>
@@ -28,6 +28,7 @@
 - Photo and video moments, feeds and interactions
 - Friends, chat and profile management
 - Session persistence and device emulation
+- Firebase App Check token handling (static token, provider, DeviceCheck exchange) for protected friend endpoints
 - Pure JavaScript - no official SDK involved
 
 > locket.js is not affiliated with or endorsed by Locket Camera, Inc. Use it responsibly.
