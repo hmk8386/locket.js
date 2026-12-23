@@ -6,7 +6,7 @@
 npm install locket.js
 ```
 
-The current release is `0.0.6`. Verify the installed version:
+The current release is `0.0.7`. Verify the installed version:
 
 ```bash
 npm ls locket.js

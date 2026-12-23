@@ -8,7 +8,7 @@
 | Step-by-step integration examples | [INTEGRATION.md](INTEGRATION.md) (EN) · [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) |
 | Vietnamese version of this catalog | [FEATURES_VI.md](FEATURES_VI.md) |
 
-> **Version:** 0.0.6 · **Package:** [locket.js on npm](https://www.npmjs.com/package/locket.js) · **License:** PolyForm-Noncommercial-1.0.0
+> **Version:** 0.0.7 · **Package:** [locket.js on npm](https://www.npmjs.com/package/locket.js) · **License:** PolyForm-Noncommercial-1.0.0
 
 ---
 
