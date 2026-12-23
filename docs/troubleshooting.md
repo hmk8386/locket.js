@@ -188,7 +188,7 @@ npm install ws
 
 ### Friend mutation fails with 401 / "Firebase App Check token is invalid"
 
-**Cause:** A 401 from an endpoint such as `sendFriendRequest` has two common causes: an expired/invalid Firebase ID token, or a missing, expired or invalid `X-Firebase-AppCheck` token. App Check tokens live for about one hour. Pure Node.js cannot mint a valid one — Firebase only issues it from an Apple DeviceCheck/App Attest attestation made on a real iOS device, and a token copied from an example stays expired once its hour is up. Listing friends reads Firestore directly and may keep working while mutations fail.
+**Cause:** A 401 from an endpoint such as `sendFriendRequest` has two common causes: an expired/invalid Firebase ID token, or a missing, expired or invalid `X-Firebase-AppCheck` token. App Check tokens live for about one hour. Pure Node.js cannot mint a valid one — Firebase only issues it from an Apple DeviceCheck/App Attest attestation made on a real iOS device. The SDK's default bridge endpoint handles fetching and refreshing automatically; its source is temporarily not public because getting it working took considerable reverse-engineering effort against undocumented APIs — it may be published at some point in the future, but not right now. Listing friends reads Firestore directly and may keep working while mutations fail.
 
 **Fix:** First confirm which 401 it is by logging the error details:
 
@@ -206,7 +206,7 @@ If the message mentions App Check, first check the token state — the SDK now t
 console.log(client.getAppCheckStatus()); // { status: "expired", expiresAt, expiresInMs, ... }
 ```
 
-Then supply a fresh token and retry. No hosted third-party App Check service is required — the token comes from one of: a file, your own endpoint, or a DeviceCheck exchange:
+Then let the SDK fetch a fresh token and retry. By default it always uses its bridge endpoint (no configuration needed); a token file is only a fallback, and your own endpoint or a DeviceCheck exchange also work:
 
 ```js
 // Token captured from a request by the official Locket iOS app (valid ~1 hour):
@@ -220,7 +220,7 @@ const clientProxy = new LocketClient({
   appcheckProxyUrl: "https://your-bridge.example/appcheck",
   appcheckProxySecret: process.env.APPCHECK_PROXY_SECRET, // only if the bridge requires it
 });
-// or keep it in a file the SDK re-reads when the cached token expires:
+// fallback only: a token file consulted when the bridge yields no token:
 const client2 = new LocketClient({
   sessionPath: "locket.js_session.json",
   appcheckFile: "./appcheck.txt",

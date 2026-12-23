@@ -21,9 +21,10 @@ new LocketClient(options)
 | `autoEmulate` | `true` | Use the built-in iPhone presets |
 | `appcheckToken` / `appCheckToken` | `null` | Static Firebase App Check token. An explicitly passed token wins over a token persisted in a previous session file |
 | `appcheckProvider` / `appCheckProvider` | `null` | Async (or sync) function returning a fresh App Check token; see [App Check tokens](#app-check-tokens) |
-| `appcheckFile` | `null` | Path to a text file containing the current App Check token; used as the provider when no explicit provider is given. The file is re-read whenever a fresh token is needed (see `createFileAppCheckProvider`) |
+| `appcheckFile` | `null` | Fallback only: path to a text file containing the current App Check token. It is consulted only when the bridge/provider yields no token; the file is re-read on each fallback use (see `createFileAppCheckProvider`) |
 | `appcheckProxyUrl` / `appCheckProxyUrl` | hosted bridge endpoint (`DEFAULT_APPCHECK_PROXY_URL`) | URL of a bridge endpoint returning `{ token }` / `{ data: { token } }`. When no explicit provider/file is configured, the SDK fetches fresh tokens from it automatically, sending the current Firebase ID token as `Bearer` — callers never handle a token by hand. Pass `""` to disable the default and stay manual |
 | `appcheckProxySecret` / `appCheckProxySecret` | `null` | Optional shared secret sent as `x-proxy-secret` to `appcheckProxyUrl` |
+| `checkForUpdates` / `updateCheck` | `true` | Background check against the npm registry on construction; when a newer version than the installed one exists, a single reminder line is printed to stderr (once per process). Set `false` to disable, or use env `LOCKET_NO_UPDATE_CHECK=1` |
 | Device fields | - | Fields such as `modelName`, `hardwareModel`, `iosVersion`, `appVersion`, `buildNumber`, `installationId` |
 
 When `device` is omitted, the client creates a profile. Passing any additional device field also causes a custom profile to be constructed with `autoEmulate` and those fields.
@@ -47,6 +48,20 @@ Static property:
 | `LocketClient.API_BASE` | `"https://api.locketcamera.com"` |
 
 ## Methods
+
+### `checkForUpdates()`
+
+```js
+const latest = await client.checkForUpdates(); // e.g. "0.0.8", or null
+```
+
+Checks the npm registry for a newer `locket.js` than the installed version. This also runs automatically in the background when a client is constructed (unless disabled via the `checkForUpdates: false` option or the `LOCKET_NO_UPDATE_CHECK=1` env var). When a newer version exists, exactly one line is printed to stderr per process, e.g.:
+
+```text
+[locket.js] Update available: 0.0.7 -> 0.0.8. Run "npm install locket.js@latest" to get the latest features and fixes.
+```
+
+Network failures are ignored silently, and the registry is queried at most once per process. The standalone helpers `checkForUpdate()`, `compareVersions()` and `UPDATE_CHECK_URL` are exported from the package.
 
 ### `isAuthenticated()`
 
@@ -80,7 +95,7 @@ Updates the device profile and saves the session. Accepts device option fields, 
 
 ### App Check tokens
 
-Some endpoints, notably friend mutations such as `sendFriendRequest`, are rejected with `401` when the `X-Firebase-AppCheck` header is missing, expired or invalid. App Check tokens are short-lived (about one hour) and cannot be minted by pure Node.js code: Firebase only issues one from an Apple DeviceCheck/App Attest attestation produced on a real iOS device (or a service backed by one). Copying a token out of an example does not work for long — any hard-coded token expires within the hour.
+Some endpoints, notably friend mutations such as `sendFriendRequest`, are rejected with `401` when the `X-Firebase-AppCheck` header is missing, expired or invalid. App Check tokens are short-lived (about one hour) and cannot be minted by pure Node.js code: Firebase only issues one from an Apple DeviceCheck/App Attest attestation produced on a real iOS device (or a service backed by one). By default the SDK therefore fetches fresh tokens from its bridge endpoint, so most users never handle a token at all. That bridge is temporarily not open-sourced: getting it working took considerable reverse-engineering effort against undocumented APIs, so its source is not public yet — it may be published at some point in the future, but not right now. Everything on the SDK side works the same with your own endpoint.
 
 `AppCheckManager` (`client.appcheck`) resolves a token in this order: provider result (cached until its JWT `exp`, with a 60s safety skew), cached exchanged token, then the static token. `postApi()` sends the resolved token as `X-Firebase-AppCheck`, overriding the static `device.appcheckToken` header when a fresher token is available.
 
@@ -105,22 +120,21 @@ const client2 = new LocketClient({
 // 3. Exchange an Apple DeviceCheck token obtained on a real iOS device.
 const { token } = await client.exchangeDeviceCheckToken("apple-devicecheck-token");
 
-// 4. Token file: keep the current token in a text file (e.g. captured from
-//    the official app) and let the SDK re-read it when the cached one expires.
-const { createFileAppCheckProvider, createHttpAppCheckProvider } = require("locket.js");
-const client3 = new LocketClient({
-  sessionPath: "locket.js_session.json",
-  appcheckFile: "./appcheck.txt", // shorthand for createFileAppCheckProvider("./appcheck.txt")
-});
-
-// 5. Proxy/bridge URL (temporary option until a self-hosted token service
-//    can be made public). This is on by default via the hosted bridge
-//    endpoint (DEFAULT_APPCHECK_PROXY_URL); the SDK sends your Firebase ID
-//    token automatically. Override the URL, or pass "" to disable it.
+// 4. Proxy/bridge URL — the default and primary source. On by default via
+//    the hosted bridge endpoint (DEFAULT_APPCHECK_PROXY_URL); the SDK sends
+//    your Firebase ID token automatically and refreshes on expiry.
+//    Override the URL, or pass "" to disable it.
 const client5 = new LocketClient({
   sessionPath: "locket.js_session.json",
   appcheckProxyUrl: "https://your-bridge.example/appcheck",
   appcheckProxySecret: process.env.APPCHECK_PROXY_SECRET, // optional
+});
+
+// 5. Token file — fallback only, consulted when the bridge yields no token.
+const { createFileAppCheckProvider, createHttpAppCheckProvider } = require("locket.js");
+const client3 = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckFile: "./appcheck.txt", // shorthand for createFileAppCheckProvider("./appcheck.txt")
 });
 
 // 6. Your own token endpoint (e.g. a self-hosted service backed by a real

@@ -107,6 +107,10 @@ export function createHttpAppCheckProvider(options: {
   timeoutMs?: number;
 }): AppCheckProvider;
 
+export const UPDATE_CHECK_URL: string;
+export function compareVersions(a: string, b: string): number;
+export function checkForUpdate(options?: { currentVersion?: string; url?: string; timeoutMs?: number }): Promise<string | null>;
+
 export class LocketClient {
   static API_BASE: string;
   device: DeviceProfile;
@@ -121,6 +125,7 @@ export class LocketClient {
   setAppCheckToken(token: string | null): void;
   setAppCheckProvider(provider: AppCheckProvider | null): void;
   setAppCheckProxy(proxyUrl: string | null, options?: { secret?: string | null; headers?: Record<string, string>; timeoutMs?: number }): void;
+  checkForUpdates(): Promise<string | null>;
   getAppCheckToken(forceRefresh?: boolean): Promise<string | null>;
   getAppCheckStatus(): AppCheckStatus;
   exchangeDeviceCheckToken(deviceToken: string, options?: { limitedUse?: boolean; timeoutMs?: number }): Promise<AppCheckTokenResult>;

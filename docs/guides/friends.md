@@ -119,7 +119,7 @@ const client = new LocketClient({
 await client.friends.sendRequest("TARGET_USER_UID");
 ```
 
-Check the token state any time with `client.getAppCheckStatus()`; a rejected mutation now surfaces as an `AppCheckError` with a `code` (`missing` / `expired` / `invalid`) and `postApi()` retries once with a refreshed token first. A token file (`appcheckFile: "./appcheck.txt"`) or your own token endpoint (`createHttpAppCheckProvider`) avoids any hosted third-party App Check service.
+Check the token state any time with `client.getAppCheckStatus()`; a rejected mutation now surfaces as an `AppCheckError` with a `code` (`missing` / `expired` / `invalid`) and `postApi()` retries once with a refreshed token first. By default the SDK always fetches fresh tokens from its bridge endpoint, so no manual token handling is needed; a token file (`appcheckFile: "./appcheck.txt"`) is only a fallback when the bridge yields none, and your own endpoint (`createHttpAppCheckProvider`) can replace the bridge entirely.
 
 See [App Check tokens](../api/client.md#app-check-tokens) and troubleshooting for details.
 
