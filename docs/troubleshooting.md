@@ -188,7 +188,7 @@ npm install ws
 
 ### Friend mutation fails with 401 / "Firebase App Check token is invalid"
 
-**Cause:** A 401 from an endpoint such as `sendFriendRequest` has two common causes: an expired/invalid Firebase ID token, or a missing, expired or invalid `X-Firebase-AppCheck` token. App Check tokens live for about one hour. Pure Node.js cannot mint a valid one — Firebase only issues it from an Apple DeviceCheck/App Attest attestation made on a real iOS device, and a token copied from an example (for instance the hard-coded one in the `Client-Locket-Dio` self-hosted backend, which expired in 2024) stays expired. Listing friends reads Firestore directly and may keep working while mutations fail.
+**Cause:** A 401 from an endpoint such as `sendFriendRequest` has two common causes: an expired/invalid Firebase ID token, or a missing, expired or invalid `X-Firebase-AppCheck` token. App Check tokens live for about one hour. Pure Node.js cannot mint a valid one — Firebase only issues it from an Apple DeviceCheck/App Attest attestation made on a real iOS device, and a token copied from an example stays expired once its hour is up. Listing friends reads Firestore directly and may keep working while mutations fail.
 
 **Fix:** First confirm which 401 it is by logging the error details:
 
@@ -200,20 +200,45 @@ try {
 }
 ```
 
-If the message mentions App Check, supply a fresh token and retry:
+If the message mentions App Check, first check the token state — the SDK now throws an `AppCheckError` (a `LocketAPIError` with a `code` of `missing` / `expired` / `invalid`) explaining the cause instead of an opaque 401/403, and `postApi()` already retries once with a refreshed token:
 
 ```js
-// Token captured from a request by the official Locket iOS app (valid ~1 hour),
-// or returned by your own token service:
+console.log(client.getAppCheckStatus()); // { status: "expired", expiresAt, expiresInMs, ... }
+```
+
+Then supply a fresh token and retry. No hosted third-party App Check service is required — the token comes from one of: a file, your own endpoint, or a DeviceCheck exchange:
+
+```js
+// Token captured from a request by the official Locket iOS app (valid ~1 hour):
 client.setAppCheckToken(process.env.LOCKET_APPCHECK_TOKEN);
-// or, for automatic rotation:
+// or let the SDK fetch/refresh tokens from the default bridge endpoint
+// itself (temporary, until a self-hosted token service is public) — this
+// needs no configuration at all; override with appcheckProxyUrl or
+// disable with appcheckProxyUrl: "":
+const clientProxy = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckProxyUrl: "https://your-bridge.example/appcheck",
+  appcheckProxySecret: process.env.APPCHECK_PROXY_SECRET, // only if the bridge requires it
+});
+// or keep it in a file the SDK re-reads when the cached token expires:
 const client2 = new LocketClient({
   sessionPath: "locket.js_session.json",
-  appcheckProvider: async () => process.env.LOCKET_APPCHECK_TOKEN,
+  appcheckFile: "./appcheck.txt",
+});
+// or, for automatic rotation from a service you control:
+const { createHttpAppCheckProvider } = require("locket.js");
+const client3 = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckProvider: createHttpAppCheckProvider({
+    url: "https://your-token-service.example/appcheck",
+    getIdToken: () => client3.session.idToken,
+  }),
 });
 // or, if you have an Apple DeviceCheck token from a real device:
 await client.exchangeDeviceCheckToken("apple-devicecheck-token");
 ```
+
+A known-expired token is no longer sent: resolution returns `null` (refreshing via the provider when one is set), so endpoints called with `{ requireAppCheck: true }` fail fast with a clear `AppCheckError` instead of a doomed request.
 
 For long-running processes use a provider that fetches a fresh token from a device/token service you control; a static token will expire within the hour. See [App Check tokens](api/client.md#app-check-tokens).
 

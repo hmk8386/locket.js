@@ -7,6 +7,7 @@ const {
   LocketError,
   AuthenticationError,
   LocketAPIError,
+  AppCheckError,
   StorageUploadError,
 } = require("locket.js");
 ```
@@ -18,6 +19,7 @@ Error
 └── LocketError
     ├── AuthenticationError
     ├── LocketAPIError
+    │   └── AppCheckError
     └── StorageUploadError
 ```
 
@@ -60,6 +62,18 @@ Post moment failed: ...
 ```
 
 A `statusCode` of `null` usually means the request never produced an HTTP response: DNS failure, connection reset, TLS error or timeout.
+
+### `AppCheckError`
+
+Extends `LocketAPIError` (so `statusCode` / `responseData` and existing `instanceof LocketAPIError` checks keep working) with an additional `code` property: `"missing"`, `"expired"`, `"invalid"`, `"unavailable"` or `"exchange_failed"`.
+
+Thrown when:
+
+- `postApi(..., { requireAppCheck: true })` finds no usable App Check token before sending (`code: "missing"` / `"expired"`)
+- the server rejects a request over App Check and one refresh-and-retry does not fix it (`code: "invalid"` / `"expired"` / `"missing"`, message states the cause and the fix)
+- the DeviceCheck exchange or an HTTP token provider fails (`code: "exchange_failed"` / `"unavailable"`)
+
+Check the current token state with `client.getAppCheckStatus()` before retrying. See [App Check tokens](client.md#app-check-tokens).
 
 ### `StorageUploadError`
 

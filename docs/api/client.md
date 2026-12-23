@@ -21,6 +21,9 @@ new LocketClient(options)
 | `autoEmulate` | `true` | Use the built-in iPhone presets |
 | `appcheckToken` / `appCheckToken` | `null` | Static Firebase App Check token. An explicitly passed token wins over a token persisted in a previous session file |
 | `appcheckProvider` / `appCheckProvider` | `null` | Async (or sync) function returning a fresh App Check token; see [App Check tokens](#app-check-tokens) |
+| `appcheckFile` | `null` | Path to a text file containing the current App Check token; used as the provider when no explicit provider is given. The file is re-read whenever a fresh token is needed (see `createFileAppCheckProvider`) |
+| `appcheckProxyUrl` / `appCheckProxyUrl` | hosted bridge endpoint (`DEFAULT_APPCHECK_PROXY_URL`) | URL of a bridge endpoint returning `{ token }` / `{ data: { token } }`. When no explicit provider/file is configured, the SDK fetches fresh tokens from it automatically, sending the current Firebase ID token as `Bearer` — callers never handle a token by hand. Pass `""` to disable the default and stay manual |
+| `appcheckProxySecret` / `appCheckProxySecret` | `null` | Optional shared secret sent as `x-proxy-secret` to `appcheckProxyUrl` |
 | Device fields | - | Fields such as `modelName`, `hardwareModel`, `iosVersion`, `appVersion`, `buildNumber`, `installationId` |
 
 When `device` is omitted, the client creates a profile. Passing any additional device field also causes a custom profile to be constructed with `autoEmulate` and those fields.
@@ -77,7 +80,7 @@ Updates the device profile and saves the session. Accepts device option fields, 
 
 ### App Check tokens
 
-Some endpoints, notably friend mutations such as `sendFriendRequest`, are rejected with `401` when the `X-Firebase-AppCheck` header is missing, expired or invalid. App Check tokens are short-lived (about one hour) and cannot be minted by pure Node.js code: Firebase only issues one from an Apple DeviceCheck/App Attest attestation produced on a real iOS device (or a service backed by one). Copying a token out of an example, such as the one hard-coded in the `Client-Locket-Dio` backend, does not work for long — that token expired in 2024.
+Some endpoints, notably friend mutations such as `sendFriendRequest`, are rejected with `401` when the `X-Firebase-AppCheck` header is missing, expired or invalid. App Check tokens are short-lived (about one hour) and cannot be minted by pure Node.js code: Firebase only issues one from an Apple DeviceCheck/App Attest attestation produced on a real iOS device (or a service backed by one). Copying a token out of an example does not work for long — any hard-coded token expires within the hour.
 
 `AppCheckManager` (`client.appcheck`) resolves a token in this order: provider result (cached until its JWT `exp`, with a 60s safety skew), cached exchanged token, then the static token. `postApi()` sends the resolved token as `X-Firebase-AppCheck`, overriding the static `device.appcheckToken` header when a fresher token is available.
 
@@ -101,15 +104,49 @@ const client2 = new LocketClient({
 
 // 3. Exchange an Apple DeviceCheck token obtained on a real iOS device.
 const { token } = await client.exchangeDeviceCheckToken("apple-devicecheck-token");
+
+// 4. Token file: keep the current token in a text file (e.g. captured from
+//    the official app) and let the SDK re-read it when the cached one expires.
+const { createFileAppCheckProvider, createHttpAppCheckProvider } = require("locket.js");
+const client3 = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckFile: "./appcheck.txt", // shorthand for createFileAppCheckProvider("./appcheck.txt")
+});
+
+// 5. Proxy/bridge URL (temporary option until a self-hosted token service
+//    can be made public). This is on by default via the hosted bridge
+//    endpoint (DEFAULT_APPCHECK_PROXY_URL); the SDK sends your Firebase ID
+//    token automatically. Override the URL, or pass "" to disable it.
+const client5 = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckProxyUrl: "https://your-bridge.example/appcheck",
+  appcheckProxySecret: process.env.APPCHECK_PROXY_SECRET, // optional
+});
+
+// 6. Your own token endpoint (e.g. a self-hosted service backed by a real
+//    device). No hosted third-party App Check service is required.
+const client4 = new LocketClient({
+  sessionPath: "locket.js_session.json",
+  appcheckProvider: createHttpAppCheckProvider({
+    url: "https://your-token-service.example/appcheck",
+    getIdToken: () => client4.session.idToken,
+  }),
+});
 ```
+
+Token status and expiry: `client.getAppCheckStatus()` (also `client.appcheck.getStatus()` / `isExpired()`) reports `{ status, expiresAt, expiresInMs, hasProvider }` without any network call, where `status` is `"missing"`, `"expired"`, `"expiring"` (within the 60s safety skew), `"valid"`, or `"unknown"` (opaque token with no readable JWT `exp`). A known-expired JWT is never sent: `getToken()` refreshes it via the provider when one is configured and otherwise returns `null`. The helpers `decodeTokenExpiry(token)` and `isTokenExpired(token)` are exported for standalone checks.
+
+When the server rejects a request over App Check, `postApi()` refreshes the token once (`forceRefresh`) and retries a single time if a different token comes back. If it still fails — or no token is available — it throws `AppCheckError` (a `LocketAPIError` subclass with a `code` of `"missing"`, `"expired"` or `"invalid"`) whose message states the cause and how to fix it, instead of an opaque 401/403. Pass `{ requireAppCheck: true }` to `postApi()` to fail fast with that same error before sending a request that would be rejected anyway.
 
 Methods:
 
 | Method | Description |
 | :--- | :--- |
-| `getAppCheckToken(forceRefresh)` | Resolve the current token, or `null` when none is configured. `forceRefresh: true` bypasses the provider cache |
+| `getAppCheckToken(forceRefresh)` | Resolve the current token, or `null` when none is configured or the known token is expired. `forceRefresh: true` bypasses the provider cache |
+| `getAppCheckStatus()` | `{ status, token, expiresAt, expiresInMs, hasProvider }` for the current token — `missing` / `expired` / `expiring` / `valid` / `unknown`; no network or provider call |
 | `setAppCheckToken(token)` | Set the static token on the device profile, the manager and the saved session |
 | `setAppCheckProvider(provider)` | Set or replace the token provider (not persisted; functions cannot be serialised) |
+| `setAppCheckProxy(proxyUrl, options)` | Point the client at a bridge endpoint (`{ secret, headers, timeoutMs }`); pass `null` to clear. Same as the `appcheckProxyUrl` constructor option |
 | `exchangeDeviceCheckToken(deviceToken, options)` | POST the DeviceCheck token to Firebase `exchangeDeviceCheckToken` for `locket-4252a`, cache and persist the issued App Check token |
 
 `AppCheckManager` is also exported from the package for standalone use.
@@ -129,6 +166,7 @@ Low-level authenticated POST to a Locket API endpoint.
 | `endpoint` | - | Path appended to `API_BASE` |
 | `payload` | `null` | Object placed inside the request's `data` field |
 | `options.timeoutMs` | `30000` | Request timeout in milliseconds |
+| `options.requireAppCheck` | `false` | When `true`, throw `AppCheckError` before sending if no usable App Check token is available |
 
 The request:
 

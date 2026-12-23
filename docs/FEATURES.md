@@ -34,7 +34,7 @@ locket.js/
 ├── LocketClient (entry point)
 │   ├── .device   -> DeviceProfile  (iOS emulation, headers, analytics)
 │   ├── .session  -> SessionManager (Firebase auth & token refresh)
-│   ├── .appcheck -> AppCheckManager (App Check token: static/provider/exchange)
+│   ├── .appcheck -> AppCheckManager (App Check token: static/provider/file/HTTP/exchange, status & expiry)
 │   ├── .user     -> UserModule     (profile & settings)
 │   ├── .moments  -> MomentsModule  (media, feed, reactions)
 │   ├── .friends  -> FriendsModule  (friends, groups, blocking)
@@ -53,11 +53,13 @@ All module methods are `async` unless marked otherwise. The client is CommonJS: 
 | `isAuthenticated` | `client.isAuthenticated()` | Returns `true` when both `session.uid` and `session.idToken` are present (expiry is not checked). |
 | `setDevice` | `client.setDevice(options)` | Updates the device profile in place from a plain options object (not a `DeviceProfile` instance) and saves the session. `{ autoEmulate: true }` re-enables presets; `{ autoEmulate: false, ...fields }` switches to custom values. |
 | `appcheck` | `client.appcheck` | `AppCheckManager` instance (property). |
-| `getAppCheckToken` | `await client.getAppCheckToken(forceRefresh)` | Resolves the current App Check token (provider cache → exchanged → static) or `null`. |
+| `getAppCheckToken` | `await client.getAppCheckToken(forceRefresh)` | Resolves the current App Check token (provider cache → exchanged → static) or `null`; a known-expired JWT is refreshed via the provider or reported as `null`, never sent expired. |
+| `getAppCheckStatus` | `client.getAppCheckStatus()` | `{ status, expiresAt, expiresInMs, hasProvider }` — `missing` / `expired` / `expiring` / `valid` / `unknown`, no network call. `createFileAppCheckProvider(path)` / `createHttpAppCheckProvider({ url, getIdToken })` build providers (token file / your own endpoint) with no hosted third-party dependency. |
 | `setAppCheckToken` | `client.setAppCheckToken(token)` | Sets the static token on the device profile, the manager and the saved session. |
 | `setAppCheckProvider` | `client.setAppCheckProvider(provider)` | Sets a provider returning a token string or `{ token, ttl }` / `{ token, expiresIn }` / `{ token, expiresAt }`. Not persisted. |
+| `setAppCheckProxy` / `appcheckProxyUrl` | `client.setAppCheckProxy(url, { secret })` or constructor option | Fetches fresh tokens automatically from a bridge endpoint (SDK sends the Firebase ID token as `Bearer`, optional `x-proxy-secret`); no manual token handling. Defaults to the hosted bridge (`DEFAULT_APPCHECK_PROXY_URL`); pass `""` to disable. |
 | `exchangeDeviceCheckToken` | `await client.exchangeDeviceCheckToken(deviceToken, options)` | Exchanges an Apple DeviceCheck token via Firebase `exchangeDeviceCheckToken` and persists the issued App Check token. |
-| `postApi` | `await client.postApi(endpoint, payload, options)` | Low-level POST to a Locket backend endpoint (escape hatch when a module has no wrapper). Sends `X-Firebase-AppCheck` when a token is available and throws on inner `result.errors` / `result.status >= 400`. |
+| `postApi` | `await client.postApi(endpoint, payload, options)` | Low-level POST to a Locket backend endpoint (escape hatch when a module has no wrapper). Sends `X-Firebase-AppCheck` when a token is available, throws on inner `result.errors` / `result.status >= 400`, retries once with a refreshed token on App Check rejection, and throws `AppCheckError` (with `code`) when App Check is the cause. `{ requireAppCheck: true }` fails fast before sending. |
 
 ## 3. `DeviceProfile`
 

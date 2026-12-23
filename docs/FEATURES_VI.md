@@ -34,7 +34,7 @@ locket.js/
 ├── LocketClient (điểm vào)
 │   ├── .device   -> DeviceProfile  (giả lập iOS, headers, analytics)
 │   ├── .session  -> SessionManager (xác thực Firebase & làm mới token)
-│   ├── .appcheck -> AppCheckManager (App Check token: tĩnh/provider/đổi từ DeviceCheck)
+│   ├── .appcheck -> AppCheckManager (App Check token: tĩnh/provider/file/HTTP/đổi từ DeviceCheck, trạng thái & hết hạn)
 │   ├── .user     -> UserModule     (hồ sơ & cài đặt)
 │   ├── .moments  -> MomentsModule  (media, feed, cảm xúc)
 │   ├── .friends  -> FriendsModule  (bạn bè, nhóm, chặn)
@@ -53,11 +53,13 @@ Trừ khi ghi chú khác, mọi method đều `async`. Thư viện dùng CommonJ
 | `isAuthenticated` | `client.isAuthenticated()` | `true` khi đủ cả `session.uid` và `session.idToken` (không kiểm tra hết hạn). |
 | `setDevice` | `client.setDevice(options)` | Cập nhật profile thiết bị tại chỗ từ object options thuần (không nhận `DeviceProfile` instance) và lưu session. `{ autoEmulate: true }` bật lại preset; `{ autoEmulate: false, ...fields }` chuyển sang giá trị tự đặt. |
 | `appcheck` | `client.appcheck` | Thể hiện `AppCheckManager` (thuộc tính). |
-| `getAppCheckToken` | `await client.getAppCheckToken(forceRefresh)` | Tìm token App Check hiện tại (cache provider → token đã đổi → token tĩnh) hoặc `null`. |
+| `getAppCheckToken` | `await client.getAppCheckToken(forceRefresh)` | Tìm token App Check hiện tại (cache provider → token đã đổi → token tĩnh) hoặc `null`; JWT đã hết hạn được làm mới qua provider hoặc trả `null`, không bao giờ gửi token hết hạn. |
+| `getAppCheckStatus` | `client.getAppCheckStatus()` | `{ status, expiresAt, expiresInMs, hasProvider }` — `missing` / `expired` / `expiring` / `valid` / `unknown`, không gọi mạng. `createFileAppCheckProvider(path)` / `createHttpAppCheckProvider({ url, getIdToken })` tạo provider (file token / endpoint của bạn) không phụ thuộc dịch vụ bên thứ ba. |
 | `setAppCheckToken` | `client.setAppCheckToken(token)` | Đặt token tĩnh cho profile thiết bị, manager và session đã lưu. |
 | `setAppCheckProvider` | `client.setAppCheckProvider(provider)` | Đặt provider trả về chuỗi token hoặc `{ token, ttl }` / `{ token, expiresIn }` / `{ token, expiresAt }`. Không lưu xuống đĩa. |
+| `setAppCheckProxy` / `appcheckProxyUrl` | `client.setAppCheckProxy(url, { secret })` hoặc option constructor | Tự động lấy token mới từ bridge endpoint (SDK gửi Firebase ID token dạng `Bearer`, tuỳ chọn `x-proxy-secret`); không phải xử lý token bằng tay. Mặc định dùng bridge hosted (`DEFAULT_APPCHECK_PROXY_URL`); truyền `""` để tắt. |
 | `exchangeDeviceCheckToken` | `await client.exchangeDeviceCheckToken(deviceToken, options)` | Đổi Apple DeviceCheck token qua Firebase `exchangeDeviceCheckToken` và lưu App Check token được cấp. |
-| `postApi` | `await client.postApi(endpoint, payload, options)` | Gọi trực tiếp endpoint backend khi chưa có wrapper. Gửi `X-Firebase-AppCheck` khi có token và ném lỗi khi `result.errors` / `result.status >= 400` ở lớp trong. |
+| `postApi` | `await client.postApi(endpoint, payload, options)` | Gọi trực tiếp endpoint backend khi chưa có wrapper. Gửi `X-Firebase-AppCheck` khi có token, ném lỗi khi `result.errors` / `result.status >= 400` ở lớp trong, tự thử lại một lần với token mới khi bị từ chối vì App Check, và ném `AppCheckError` (có `code`) khi App Check là nguyên nhân. `{ requireAppCheck: true }` báo lỗi ngay trước khi gửi. |
 
 ## 3. `DeviceProfile`
 

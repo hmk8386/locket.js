@@ -65,6 +65,16 @@ export type AppCheckProvider = (options?: { forceRefresh?: boolean }) =>
   | AppCheckTokenResult
   | Promise<string | AppCheckTokenResult>;
 
+export type AppCheckStatusValue = "missing" | "expired" | "expiring" | "valid" | "unknown";
+
+export interface AppCheckStatus {
+  status: AppCheckStatusValue;
+  token: string | null;
+  expiresAt: number | null;
+  expiresInMs: number | null;
+  hasProvider: boolean;
+}
+
 export class AppCheckManager {
   device: DeviceProfile | null;
   token: string | null;
@@ -80,9 +90,22 @@ export class AppCheckManager {
   setDevice(device: DeviceProfile | null): void;
   setToken(token: string | null, expiresAt?: number | null): void;
   setProvider(provider: AppCheckProvider | null): void;
+  getStatus(nowMs?: number): AppCheckStatus;
+  isExpired(nowMs?: number): boolean;
   getToken(options?: { forceRefresh?: boolean }): Promise<string | null>;
   exchangeDeviceToken(deviceToken: string, options?: { limitedUse?: boolean; timeoutMs?: number }): Promise<AppCheckTokenResult>;
 }
+
+export const DEFAULT_APPCHECK_PROXY_URL: string;
+export function decodeTokenExpiry(token: string | null | undefined): number | null;
+export function isTokenExpired(token: string | null | undefined, nowMs?: number, skewMs?: number): boolean;
+export function createFileAppCheckProvider(filePath: string): AppCheckProvider;
+export function createHttpAppCheckProvider(options: {
+  url: string;
+  headers?: Record<string, string>;
+  getIdToken?: () => string | null | Promise<string | null>;
+  timeoutMs?: number;
+}): AppCheckProvider;
 
 export class LocketClient {
   static API_BASE: string;
@@ -97,7 +120,9 @@ export class LocketClient {
   setDevice(options?: any): void;
   setAppCheckToken(token: string | null): void;
   setAppCheckProvider(provider: AppCheckProvider | null): void;
+  setAppCheckProxy(proxyUrl: string | null, options?: { secret?: string | null; headers?: Record<string, string>; timeoutMs?: number }): void;
   getAppCheckToken(forceRefresh?: boolean): Promise<string | null>;
+  getAppCheckStatus(): AppCheckStatus;
   exchangeDeviceCheckToken(deviceToken: string, options?: { limitedUse?: boolean; timeoutMs?: number }): Promise<AppCheckTokenResult>;
   isAuthenticated(): boolean;
   login(email: string, password: string): Promise<any>;
@@ -107,6 +132,7 @@ export class LocketClient {
 export class LocketError extends Error {}
 export class AuthenticationError extends LocketError {}
 export class LocketAPIError extends LocketError { statusCode: number | null; responseData: any; }
+export class AppCheckError extends LocketAPIError { code: "missing" | "expired" | "invalid" | "unavailable" | "exchange_failed" | null; }
 export class StorageUploadError extends LocketError {}
 
 export class UserModule { constructor(client: LocketClient); [key: string]: any; }
