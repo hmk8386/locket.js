@@ -58,7 +58,7 @@ const latest = await client.checkForUpdates(); // e.g. "0.0.8", or null
 Checks the npm registry for a newer `locket.js` than the installed version. This also runs automatically in the background when a client is constructed (unless disabled via the `checkForUpdates: false` option or the `LOCKET_NO_UPDATE_CHECK=1` env var). When a newer version exists, exactly one line is printed to stderr per process, e.g.:
 
 ```text
-[locket.js] Update available: 0.0.7 -> 0.0.8. Run "npm install locket.js@latest" to get the latest features and fixes.
+[locket.js] Update available: 0.0.8 -> 0.0.9. Run "npm install locket.js@latest" to get the latest features and fixes.
 ```
 
 Network failures are ignored silently, and the registry is queried at most once per process. The standalone helpers `checkForUpdate()`, `compareVersions()` and `UPDATE_CHECK_URL` are exported from the package.

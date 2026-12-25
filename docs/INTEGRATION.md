@@ -113,7 +113,7 @@ await client.moments.post({
 });
 ```
 
-Videos at or above 6 MiB are compressed with FFmpeg to a ~5.65 MB target — HEVC (H.265) when the FFmpeg build exposes `libx265` (resolution is preserved by default), otherwise H.264. FFmpeg (a system binary or the `imageio-ffmpeg` package) is required.
+Videos at or above 6 MiB are compressed with FFmpeg to a ~5.65 MB target — HEVC (H.265) when the FFmpeg build exposes `libx265`, the target bitrate is at least 200 kbps, and resolution is preserved (the default), otherwise H.264. FFmpeg is bundled by default via the `ffmpeg-static` optional dependency (a system binary is also detected). If no binary is available, `post({ video })` throws `StorageUploadError` unless you pass an explicit thumbnail via `image`.
 
 ## 6. Feed & interactions
 

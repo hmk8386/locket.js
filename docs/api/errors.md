@@ -83,9 +83,13 @@ Thrown when Firebase Storage upload or video compression fails.
 |:--|:--|
 | Remote media download fails | `Failed to download image from URL (403): ...` |
 | Upload initialization fails | `Image upload initialization failed (403): ...` |
+| Empty image data | `Cannot upload an empty image (0 bytes). ...` |
+| Empty video data | `Cannot upload an empty video (0 bytes).` |
+| Automatic video thumbnail extraction returns nothing | `Could not extract a thumbnail from the video. FFmpeg is required ...` |
 | Upload URL is missing | `Missing upload URL from Firebase Storage` |
 | Upload transfer fails | `Video data upload failed (500): ...` |
 | Oversized video with compression disabled | `Video size (...) exceeds Locket's strict limit of 6 MB ...` |
+| FFmpeg binary missing/unusable | `FFmpeg is required but no working ffmpeg binary was found. ...` |
 | FFmpeg encoding fails | `Video compression failed during encoding.` |
 
 ## Plain `Error` cases
@@ -98,7 +102,6 @@ Some methods throw a regular `Error` rather than a custom class:
 | `chat.sendReaction()` | Local cache identifies the target as your own message |
 | `chat.listenRealtime()` | The `ws` package cannot be loaded |
 | `friends.sendRequestByUsername()` | Username cannot be resolved to a UID |
-| `moments.optimizeVideo()` | FFmpeg binary cannot be spawned (neither `imageio-ffmpeg` nor an `ffmpeg` on `PATH`) |
 | `user.uploadAvatar()` | Avatar upload returns a non-200 status |
 
 Check both custom classes and `Error` in defensive code.

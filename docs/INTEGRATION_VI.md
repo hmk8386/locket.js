@@ -113,7 +113,7 @@ await client.moments.post({
 });
 ```
 
-Video từ 6 MiB trở lên tự nén bằng FFmpeg xuống mục tiêu ~5,65 MB — HEVC (H.265) khi bản FFmpeg có `libx265` (mặc định giữ nguyên độ phân giải gốc), ngược lại H.264. Cần FFmpeg (binary hệ thống hoặc package `imageio-ffmpeg`).
+Video từ 6 MiB trở lên tự nén bằng FFmpeg xuống mục tiêu ~5,65 MB — HEVC (H.265) khi bản FFmpeg có `libx265`, bitrate mục tiêu từ 200 kbps trở lên và giữ nguyên độ phân giải gốc (mặc định), ngược lại H.264. FFmpeg được đóng gói mặc định qua optional dependency `ffmpeg-static` (SDK cũng tự nhận binary hệ thống). Nếu không có binary nào, `post({ video })` ném `StorageUploadError` trừ khi bạn truyền thumbnail qua `image`.
 
 ## 6. Feed & tương tác
 

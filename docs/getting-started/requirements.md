@@ -31,11 +31,11 @@ The package installs two runtime dependencies:
 
 ## Video tools
 
-Video uploads may need **FFmpeg**:
+Video uploads need **FFmpeg**, which is bundled by default:
 
-- The SDK tries to load `imageio-ffmpeg` first and use the binary it provides.
-- If that package is not installed, it looks for an `ffmpeg` executable on `PATH`.
-- If neither is available, video compression and automatic thumbnail extraction cannot run.
+- `ffmpeg-static` is an optional dependency of `locket.js`, so a plain `npm install locket.js` downloads a platform FFmpeg binary automatically (unless you pass `--no-optional` or `--ignore-scripts`). If that download fails, installation of `locket.js` itself still succeeds.
+- The SDK uses the bundled binary first, then other binary packages if present (`imageio-ffmpeg`, `@ffmpeg-installer/ffmpeg`, or a project-local `ffmpeg-static`), then an `ffmpeg` executable on `PATH`.
+- If no working binary is available, video compression and automatic thumbnail extraction cannot run. `optimizeVideo()` and `post({ video })` throw `StorageUploadError` explaining this instead of failing mid-upload.
 
 System installation examples:
 
@@ -50,7 +50,7 @@ winget install Gyan.FFmpeg
 sudo apt install ffmpeg
 ```
 
-If you prefer a package-managed binary, install `imageio-ffmpeg` in your project and the SDK will detect it.
+If the bundled binary was skipped (e.g. `--ignore-scripts`), reinstall with scripts enabled, or install a system FFmpeg from the examples above:
 
 ## Filesystem
 

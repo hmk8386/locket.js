@@ -6,7 +6,7 @@
 npm install locket.js
 ```
 
-The current release is `0.0.7`. Verify the installed version:
+The current release is `0.0.8`. Verify the installed version:
 
 ```bash
 npm ls locket.js
@@ -66,12 +66,8 @@ If the import fails, confirm that the package is installed in the same project w
 
 ## Optional video support
 
-Video uploads use `imageio-ffmpeg` when it is available, otherwise the `ffmpeg` command on `PATH`. To add the package-managed binary:
+FFmpeg is bundled by default: `ffmpeg-static` is an optional dependency of `locket.js`, so `npm install locket.js` downloads a platform binary automatically (unless `--no-optional` or `--ignore-scripts` is used). The SDK also detects `@ffmpeg-installer/ffmpeg`/`imageio-ffmpeg` if installed, or a system `ffmpeg` command on `PATH`.
 
-```bash
-npm install imageio-ffmpeg
-```
-
-Without either option, image moments still work, but video compression and automatic thumbnail extraction do not.
+If the bundled download was skipped, reinstall without `--no-optional`/`--ignore-scripts`, or install a system FFmpeg. Without any binary, image moments still work, but video compression and automatic thumbnail extraction do not: `post({ video })` throws `StorageUploadError` when it cannot extract the automatic thumbnail unless you supply an explicit thumbnail via `image`.
 
 Next, follow the [Quick Start](getting-started/quick-start.md).

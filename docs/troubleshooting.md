@@ -66,13 +66,9 @@ If you installed globally, remember that Node does not resolve global packages b
 
 ### Video compression or thumbnail extraction does not work
 
-**Cause:** FFmpeg is unavailable.
+**Cause:** FFmpeg is unavailable — usually because the bundled `ffmpeg-static` optional dependency was skipped during install (`--no-optional`/`--ignore-scripts`) or its binary download failed.
 
-**Fix:** Install FFmpeg, or add `imageio-ffmpeg`:
-
-```bash
-npm install imageio-ffmpeg
-```
+**Fix:** Reinstall `locket.js` without `--no-optional`/`--ignore-scripts` so the bundled binary downloads, or install a system FFmpeg:
 
 Confirm the binary is reachable:
 
@@ -149,6 +145,24 @@ On non-Windows systems the file is written with mode `0600`. Containers need a w
 **Cause:** The storage upload initialization response did not include the expected resumable upload URL.
 
 **Fix:** Confirm authentication is valid, retry once, and inspect the underlying HTTP response if the error repeats. This is an upstream/storage failure, not a file-path problem.
+
+### `Image upload transfer failed (403): Permission denied`
+
+**Cause:** For video moments this usually means FFmpeg is unavailable, `extractThumbnail()` returned an empty buffer, and the SDK tried to upload a 0-byte thumbnail; Firebase Storage rejects the transfer with 403. The same 403 appears when an empty image buffer is uploaded directly.
+
+**Fix:** Make sure FFmpeg is available (it is bundled by default via `ffmpeg-static`; reinstall `locket.js` without `--no-optional`/`--ignore-scripts`, or use a system binary), or pass a custom thumbnail via `post({ video, image: "thumb.jpg" })`, then retry. Current versions reject empty thumbnails/images with a clearer `StorageUploadError` before uploading.
+
+### `Could not extract a thumbnail from the video`
+
+**Cause:** Automatic thumbnail extraction produced no frame, usually because FFmpeg is missing or the video is corrupt/unsupported.
+
+**Fix:** Make sure FFmpeg is available (bundled by default via `ffmpeg-static`; reinstall without `--no-optional`/`--ignore-scripts`, or use a system build), verify the video plays, or supply an explicit thumbnail through `post({ video, image: "thumb.jpg" })`.
+
+### `Cannot upload an empty image (0 bytes)` / `Cannot upload an empty video (0 bytes)`
+
+**Cause:** The file, buffer, or extracted thumbnail was empty.
+
+**Fix:** Check the input path/URL and, for video thumbnails, that FFmpeg is working.
 
 ### Friends or conversations are empty
 

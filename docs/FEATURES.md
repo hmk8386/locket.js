@@ -8,7 +8,7 @@
 | Step-by-step integration examples | [INTEGRATION.md](INTEGRATION.md) (EN) · [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) |
 | Vietnamese version of this catalog | [FEATURES_VI.md](FEATURES_VI.md) |
 
-> **Version:** 0.0.7 · **Package:** [locket.js on npm](https://www.npmjs.com/package/locket.js) · **License:** PolyForm-Noncommercial-1.0.0
+> **Version:** 0.0.8 · **Package:** [locket.js on npm](https://www.npmjs.com/package/locket.js) · **License:** PolyForm-Noncommercial-1.0.0
 
 ---
 
@@ -146,7 +146,7 @@ Built-in presets: iPhone 13 Pro, iPhone 13, iPhone 14 Pro, iPhone 14 Pro Max, iP
 | `buildOverlay(options?)` | Build a caption overlay object. Synchronous. |
 | `recordPostedMoment(momentData)` | Record a posted moment in the local `my_moments_<uid>.json` cache. Synchronous. |
 
-`post()` options: `image` (path/Buffer/Storage URL), `video`, `caption`, `noteType`, `icon`, `colors` (hex pair), `textColor`, `isPrivate` (`false`), `recipients` (`null` = all friends), `autoCompress` (`true`), `priority` (`"balanced"`), `progressCallback`. Images are converted to WebP with `sharp`; videos at or above 6 MiB are compressed with FFmpeg (HEVC when `libx265` is available, otherwise H.264) to a ~5.65 MB target, with a thumbnail extracted automatically when no image is supplied. `NoteType` and `caption_presets.json` provide 158 gradient pill presets.
+`post()` options: `image` (path/Buffer/Storage URL), `video`, `caption`, `noteType`, `icon`, `colors` (hex pair), `textColor`, `isPrivate` (`false`), `recipients` (`null` = all friends), `autoCompress` (`true`), `priority` (`"balanced"`), `progressCallback`. Images are converted to WebP with `sharp`; videos at or above 6 MiB are compressed with FFmpeg (HEVC when `libx265` is available and the target bitrate is at least 200 kbps, otherwise H.264) to a ~5.65 MB target, with a thumbnail extracted automatically when no image is supplied. Throws `StorageUploadError` when media data is empty or automatic thumbnail extraction fails (usually missing FFmpeg). `NoteType` and `caption_presets.json` provide 158 gradient pill presets.
 
 ## 7. `client.friends`
 

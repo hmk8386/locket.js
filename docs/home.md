@@ -1,6 +1,6 @@
 <div class="docs-hero">
   <img class="docs-hero__logo" src="_media/logo.svg" alt="locket.js locket mark">
-  <h1>locket.js <small>0.0.7</small></h1>
+  <h1>locket.js <small>0.0.8</small></h1>
   <p class="docs-hero__tagline">An unofficial Node.js SDK for the private Locket Camera backend.</p>
   <p class="docs-badges">
     <span class="docs-badge docs-badge--npm">npm <strong>locket.js</strong></span>
@@ -59,7 +59,7 @@ pnpm add locket.js
 bun add locket.js
 ```
 
-`sharp` ships as a dependency and converts images to WebP. Video compression and thumbnail extraction need FFmpeg instead — a system `ffmpeg` binary or the `imageio-ffmpeg` package. See [Requirements](getting-started/requirements.md) and [Installation](getting-started/installation.md) for details.
+`sharp` ships as a dependency and converts images to WebP. Video compression and thumbnail extraction need FFmpeg instead — bundled by default via the `ffmpeg-static` optional dependency, or a system `ffmpeg` binary. See [Requirements](getting-started/requirements.md) and [Installation](getting-started/installation.md) for details.
 
 ## Where to go next
 

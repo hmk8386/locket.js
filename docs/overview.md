@@ -69,7 +69,7 @@ If you came here searching for *"locket api"*, *"locket camera api"* or *"locket
 
 - **Authentic iOS emulation** - real iPhone hardware identifiers (iPhone 13 → iPhone 15 Pro), bundle ID (`com.locket.Locket`), Firebase GMPID and Protobuf analytics payloads.
 - **Autonomous token renewal** - Firebase JWT `idToken` is refreshed automatically in the background before expiry.
-- **Smart media pipeline** - images are converted to Locket-optimized `.webp` via [`sharp`](https://sharp.pixelplumbing.com/) and uploaded through Google Cloud Storage Resumable protocol. Videos at or above 6 MiB are auto-compressed with FFmpeg (HEVC when `libx265` is available, otherwise H.264) to a ~5.65 MB target.
+- **Smart media pipeline** - images are converted to Locket-optimized `.webp` via [`sharp`](https://sharp.pixelplumbing.com/) and uploaded through Google Cloud Storage Resumable protocol. Videos at or above 6 MiB are auto-compressed with FFmpeg (HEVC when `libx265` is available and the target bitrate is at least 200 kbps, otherwise H.264) to a ~5.65 MB target.
 - **Real-time chat** - live message listener over `wss://api.locketcamera.com/wss_v2/chat` with auto-reconnect.
 - **158 caption presets** - gradient pill badges via `NoteType` and `caption_presets.json`, plus custom icons and colors.
 - **Typed errors** - `AuthenticationError`, `StorageUploadError`, `LocketAPIError` for predictable failure handling.
@@ -88,7 +88,7 @@ cd locket.js
 npm install
 ```
 
-Requires **Node.js >= 18**. `sharp` and `ws` are installed as package dependencies (`sharp` converts images to WebP; the SDK falls back to the original bytes if it cannot be loaded, and `ws` is used only by `listenRealtime()`). Video compression and thumbnail extraction additionally need FFmpeg (a system `ffmpeg` or the `imageio-ffmpeg` package).
+Requires **Node.js >= 18**. `sharp` and `ws` are installed as package dependencies (`sharp` converts images to WebP; the SDK falls back to the original bytes if it cannot be loaded, and `ws` is used only by `listenRealtime()`). Video compression and thumbnail extraction use FFmpeg, bundled by default via the `ffmpeg-static` optional dependency (a system `ffmpeg` on `PATH` is also detected).
 
 ## Quick start
 
@@ -186,7 +186,7 @@ await client.moments.post({
   colors: ["#FF416C", "#8A2387"],
 });
 
-// Post a video moment (auto-compressed below 6 MiB; HEVC if available, else H.264)
+// Post a video moment (auto-compressed below 6 MiB; HEVC if available and bitrate allows, else H.264)
 await client.moments.post({
   video: "clip.mp4",                         // thumbnail is extracted automatically
   noteType: NoteType.MUSIC,

@@ -64,7 +64,7 @@ Nếu bạn tìm kiếm *"locket api"*, *"locket camera api nodejs"* hay *"locke
 
 - **Giả lập iOS thực tế** - định danh phần cứng iPhone (iPhone 13 → iPhone 15 Pro), bundle ID `com.locket.Locket`, Firebase GMPID và payload analytics Protobuf.
 - **Tự làm mới token** - Firebase JWT `idToken` được gia hạn tự động trước khi hết hạn.
-- **Xử lý media thông minh** - ảnh chuyển sang `.webp` qua `sharp`, upload bằng giao thức Google Cloud Storage Resumable; video từ 6 MiB trở lên tự nén bằng FFmpeg (HEVC khi có `libx265`, ngược lại H.264) xuống mục tiêu ~5,65 MB.
+- **Xử lý media thông minh** - ảnh chuyển sang `.webp` qua `sharp`, upload bằng giao thức Google Cloud Storage Resumable; video từ 6 MiB trở lên tự nén bằng FFmpeg (HEVC khi có `libx265` và bitrate mục tiêu từ 200 kbps trở lên, ngược lại H.264) xuống mục tiêu ~5,65 MB.
 - **Chat thời gian thực** - lắng nghe tin nhắn qua `wss://api.locketcamera.com/wss_v2/chat`, tự kết nối lại.
 - **158 caption preset** - nhãn gradient `NoteType`, tự chọn icon và màu.
 - **Lỗi có kiểu rõ ràng** - `AuthenticationError`, `StorageUploadError`, `LocketAPIError`.
@@ -85,7 +85,7 @@ cd locket.js
 npm install
 ```
 
-Yêu cầu **Node.js >= 18**. `sharp` và `ws` được cài sẵn như dependency của package (`sharp` chuyển ảnh sang WebP — SDK tự dùng bytes gốc nếu không tải được `sharp`; `ws` chỉ dùng cho `listenRealtime()`). Nén video và trích thumbnail cần thêm FFmpeg (hệ thống `ffmpeg` hoặc package `imageio-ffmpeg`).
+Yêu cầu **Node.js >= 18**. `sharp` và `ws` được cài sẵn như dependency của package (`sharp` chuyển ảnh sang WebP — SDK tự dùng bytes gốc nếu không tải được `sharp`; `ws` chỉ dùng cho `listenRealtime()`). Nén video và trích thumbnail dùng FFmpeg, được đóng gói mặc định qua optional dependency `ffmpeg-static` (SDK cũng tự nhận `ffmpeg` hệ thống trên PATH).
 
 ---
 
@@ -166,7 +166,7 @@ await client.moments.post({
   colors: ["#FF416C", "#8A2387"],
 });
 
-// Video (tự nén xuống dưới 6 MiB; HEVC nếu có, ngược lại H.264; tự trích thumbnail)
+// Video (tự nén xuống dưới 6 MiB; HEVC nếu có và bitrate cho phép, ngược lại H.264; tự trích thumbnail)
 await client.moments.post({ video: "clip.mp4", noteType: NoteType.MUSIC });
 
 // Feed, phân trang & tương tác

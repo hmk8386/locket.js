@@ -165,7 +165,7 @@ input (path / Buffer / URL)
   → postMomentV2
 ```
 
-Video compression prefers HEVC when the FFmpeg build exposes `libx265`; otherwise it uses H.264. The target is roughly 5.65 MB, below the 6 MiB upload threshold.
+Video compression prefers HEVC when the FFmpeg build exposes `libx265` and the target bitrate is at least 200 kbps; otherwise it uses H.264 (very low bitrate targets use H.264 because x265 overshoots the size target there). The target is roughly 5.65 MB, below the 6 MiB upload threshold.
 
 If you already have a Firebase Storage media URL, `post()` reuses it when the URL contains `firebasestorage.googleapis.com` and `alt=media` instead of uploading the bytes again.
 

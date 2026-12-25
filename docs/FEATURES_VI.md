@@ -8,7 +8,7 @@
 | Hướng dẫn tích hợp từng bước | [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) · [INTEGRATION.md](INTEGRATION.md) (EN) |
 | Bản tiếng Anh của danh mục này | [FEATURES.md](FEATURES.md) |
 
-> **Phiên bản:** 0.0.7 · **Gói npm:** [locket.js](https://www.npmjs.com/package/locket.js) · **Giấy phép:** PolyForm-Noncommercial-1.0.0
+> **Phiên bản:** 0.0.8 · **Gói npm:** [locket.js](https://www.npmjs.com/package/locket.js) · **Giấy phép:** PolyForm-Noncommercial-1.0.0
 
 ---
 
@@ -146,7 +146,7 @@ Preset có sẵn: iPhone 13 Pro, iPhone 13, iPhone 14 Pro, iPhone 14 Pro Max, iP
 | `buildOverlay(options?)` | Tạo object overlay caption. Đồng bộ. |
 | `recordPostedMoment(momentData)` | Ghi khoảnh khắc vừa đăng vào cache local `my_moments_<uid>.json`. Đồng bộ. |
 
-Options của `post()`: `image` (đường dẫn/Buffer/Storage URL), `video`, `caption`, `noteType`, `icon`, `colors` (cặp hex), `textColor`, `isPrivate` (`false`), `recipients` (`null` = tất cả bạn bè), `autoCompress` (`true`), `priority` (`"balanced"`), `progressCallback`. Ảnh tự chuyển WebP qua `sharp`; video từ 6 MiB trở lên tự nén bằng FFmpeg (HEVC khi có `libx265`, ngược lại H.264) xuống mục tiêu ~5,65 MB, và tự trích thumbnail khi không truyền ảnh. `NoteType` + `caption_presets.json` cung cấp 158 nhãn gradient.
+Options của `post()`: `image` (đường dẫn/Buffer/Storage URL), `video`, `caption`, `noteType`, `icon`, `colors` (cặp hex), `textColor`, `isPrivate` (`false`), `recipients` (`null` = tất cả bạn bè), `autoCompress` (`true`), `priority` (`"balanced"`), `progressCallback`. Ảnh tự chuyển WebP qua `sharp`; video từ 6 MiB trở lên tự nén bằng FFmpeg (HEVC khi có `libx265` và bitrate mục tiêu từ 200 kbps trở lên, ngược lại H.264) xuống mục tiêu ~5,65 MB, và tự trích thumbnail khi không truyền ảnh. Ném `StorageUploadError` khi dữ liệu media rỗng hoặc không trích được thumbnail tự động (thường do thiếu FFmpeg). `NoteType` + `caption_presets.json` cung cấp 158 nhãn gradient.
 
 ## 7. `client.friends`
 
