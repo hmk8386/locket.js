@@ -8,7 +8,7 @@
 | Hướng dẫn tích hợp từng bước | [INTEGRATION_VI.md](INTEGRATION_VI.md) (VI) · [INTEGRATION.md](INTEGRATION.md) (EN) |
 | Bản tiếng Anh của danh mục này | [FEATURES.md](FEATURES.md) |
 
-> **Phiên bản:** 0.0.8 · **Gói npm:** [locket.js](https://www.npmjs.com/package/locket.js) · **Giấy phép:** PolyForm-Noncommercial-1.0.0
+> **Phiên bản:** 1.0.0 · **Gói npm:** [locket.js](https://www.npmjs.com/package/locket.js) · **Giấy phép:** PolyForm-Noncommercial-1.0.0
 
 ---
 

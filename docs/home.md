@@ -1,6 +1,6 @@
 <div class="docs-hero">
   <img class="docs-hero__logo" src="_media/logo.svg" alt="locket.js locket mark">
-  <h1>locket.js <small>0.0.8</small></h1>
+  <h1>locket.js <small>1.0.0</small></h1>
   <p class="docs-hero__tagline">An unofficial Node.js SDK for the private Locket Camera backend.</p>
   <p class="docs-badges">
     <span class="docs-badge docs-badge--npm">npm <strong>locket.js</strong></span>
